@@ -103,7 +103,7 @@ gateway-testbed/
    - Create users `user1` and `user2`.
    - Their access tokens carry a `username` claim, which the gateway must match against `{userId}` in the path.
    - Custom scopes are **not** issued on this flow, which is fine: the order routes need a valid token and an ownership check, not a scope.
-5. Write a small script `scripts/get-token.sh <client>` that calls the `/oauth2/token` endpoint and prints the access token.
+5. Scripts `scripts/get-token.ps1 <client>` (Windows) and `scripts/get-token.sh <client>` (Linux) read ids and secrets from SSM and print an access token; `scripts/check-cognito.ps1` checks the claims. Full steps: `infra/PHASE3.md`.
 
 **Done when:** you can get a token for each client, and decoding one (for example with jwt.io) shows the expected `scope`, `client_id` and `iss` claims.
 

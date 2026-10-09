@@ -143,4 +143,12 @@ resource "aws_instance" "test" {
   tags = { Name = "${var.name_prefix}-test-instance" }
 }
 
-# Later phases add: module "cognito", "apigw", "kong", "scg", "loadgen", "monitoring".
+# ================================================================ Phase 3: identity
+
+module "cognito" {
+  source      = "../../modules/cognito"
+  name_prefix = var.name_prefix
+  region      = var.region
+}
+
+# Later phases add: module "apigw", "kong", "scg", "loadgen", "monitoring".

@@ -42,3 +42,25 @@ output "backend_nlb_dns" {
 output "test_instance_id" {
   value = var.enable_test_instance ? aws_instance.test[0].id : null
 }
+
+# ---------------------------------------------------------------- Phase 3
+
+output "cognito_user_pool_id" {
+  value = module.cognito.user_pool_id
+}
+
+output "cognito_issuer" {
+  value = module.cognito.issuer
+}
+
+output "cognito_token_endpoint" {
+  value = module.cognito.token_endpoint
+}
+
+output "cognito_machine_client_ids" {
+  value = module.cognito.machine_client_ids
+}
+
+output "cognito_user_client_id" {
+  value = module.cognito.user_client_id
+}

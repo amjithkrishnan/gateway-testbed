@@ -1,0 +1,4 @@
+# Shell scripts run on Linux (test instance, load generator): always LF line endings,
+# even when checked out on Windows. PowerShell scripts are fine with CRLF.
+*.sh   text eol=lf
+*.ps1  text eol=crlf

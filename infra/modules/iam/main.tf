@@ -109,6 +109,23 @@ resource "aws_iam_role_policy" "loadgen_results" {
   policy = data.aws_iam_policy_document.results_bucket_rw.json
 }
 
+# Read the test-bed's own parameters (Cognito client secrets, test-user passwords) from
+# SSM Parameter Store, so the load generator and security harness can fetch tokens.
+# SecureStrings use the AWS-managed aws/ssm key, which needs no extra KMS permission.
+data "aws_iam_policy_document" "testbed_params_read" {
+  statement {
+    sid       = "ReadTestbedParameters"
+    actions   = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"]
+    resources = ["arn:aws:ssm:*:*:parameter/${local.p}/*"]
+  }
+}
+
+resource "aws_iam_role_policy" "loadgen_params" {
+  name   = "testbed-parameters-read"
+  role   = aws_iam_role.loadgen.id
+  policy = data.aws_iam_policy_document.testbed_params_read.json
+}
+
 resource "aws_iam_instance_profile" "loadgen" {
   name = "${local.p}-loadgen"
   role = aws_iam_role.loadgen.name
