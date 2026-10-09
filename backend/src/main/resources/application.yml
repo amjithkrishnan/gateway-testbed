@@ -1,0 +1,49 @@
+server:
+  port: 8080
+  shutdown: graceful
+  error:
+    include-stacktrace: never
+    include-message: never
+  tomcat:
+    accept-count: 200
+
+spring:
+  application:
+    name: gateway-testbed-backend
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: false
+
+# Actuator runs on its own port so no gateway route ever exposes it.
+# The NLB target-group health check uses http://<task>:8081/actuator/health
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+testbed:
+  seed:
+    items: 1000
+    users: 50
+    orders-per-user: 5
+
+logging:
+  level:
+    root: WARN
+    ie.nci.gatewaytestbed: INFO

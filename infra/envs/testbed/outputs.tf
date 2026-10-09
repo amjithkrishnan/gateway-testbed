@@ -1,0 +1,44 @@
+output "account_id" {
+  value = data.aws_caller_identity.current.account_id
+}
+
+output "results_bucket" {
+  value = aws_s3_bucket.results.bucket
+}
+
+output "ecs_task_execution_role_arn" {
+  value = module.iam.ecs_task_execution_role_arn
+}
+
+output "ecs_instance_profile_name" {
+  value = module.iam.ecs_instance_profile_name
+}
+
+output "loadgen_instance_profile_name" {
+  value = module.iam.loadgen_instance_profile_name
+}
+
+output "monitoring_instance_profile_name" {
+  value = module.iam.monitoring_instance_profile_name
+}
+
+output "vpc_id" {
+  value = module.network.vpc_id
+}
+
+output "primary_az" {
+  value = module.network.primary_az
+}
+
+output "ecs_cluster_name" {
+  value = module.ecs_cluster.cluster_name
+}
+
+output "backend_nlb_dns" {
+  description = "Backend address inside the VPC: http://<this>:8080"
+  value       = module.backend.nlb_dns_name
+}
+
+output "test_instance_id" {
+  value = var.enable_test_instance ? aws_instance.test[0].id : null
+}

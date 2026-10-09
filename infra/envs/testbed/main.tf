@@ -1,0 +1,146 @@
+data "aws_caller_identity" "current" {}
+
+# ---------------------------------------------------------------- Budget alert (create this first)
+
+resource "aws_budgets_budget" "monthly" {
+  name         = "${var.name_prefix}-monthly"
+  budget_type  = "COST"
+  limit_amount = tostring(var.budget_limit_usd)
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 50
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.budget_email]
+  }
+}
+
+# ---------------------------------------------------------------- Results bucket
+
+resource "aws_s3_bucket" "results" {
+  bucket = "${var.name_prefix}-results-${data.aws_caller_identity.current.account_id}-${var.region}"
+
+  # Keep results if the rest of the test-bed is destroyed. Empty it by hand to delete it.
+  force_destroy = false
+}
+
+resource "aws_s3_bucket_public_access_block" "results" {
+  bucket                  = aws_s3_bucket.results.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "results" {
+  bucket = aws_s3_bucket.results.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+# ---------------------------------------------------------------- IAM
+
+module "iam" {
+  source             = "../../modules/iam"
+  name_prefix        = var.name_prefix
+  results_bucket_arn = aws_s3_bucket.results.arn
+}
+
+# ================================================================ Phase 2: network, ECS, backend
+
+module "network" {
+  source      = "../../modules/network"
+  name_prefix = var.name_prefix
+  region      = var.region
+}
+
+module "ecs_cluster" {
+  source      = "../../modules/ecs_cluster"
+  name_prefix = var.name_prefix
+}
+
+module "backend_hosts" {
+  source                = "../../modules/ecs_hosts"
+  name_prefix           = var.name_prefix
+  role                  = "backend"
+  cluster_name          = module.ecs_cluster.cluster_name
+  vpc_id                = module.network.vpc_id
+  subnet_id             = module.network.primary_private_subnet_id
+  instance_type         = var.backend_instance_type
+  host_count            = 1
+  instance_profile_name = module.iam.ecs_instance_profile_name
+}
+
+module "backend" {
+  source             = "../../modules/backend"
+  name_prefix        = var.name_prefix
+  region             = var.region
+  vpc_id             = module.network.vpc_id
+  vpc_cidr           = module.network.vpc_cidr
+  subnet_id          = module.network.primary_private_subnet_id
+  cluster_name       = module.ecs_cluster.cluster_name
+  host_role          = module.backend_hosts.role
+  execution_role_arn = module.iam.ecs_task_execution_role_arn
+  image              = var.backend_image
+  task_count         = 2
+}
+
+# ---------------------------------------------------------------- temporary test instance
+# A small instance inside the VPC for checking the backend through the NLB.
+# Connect with:  aws ssm start-session --target <test_instance_id>
+# Set enable_test_instance = false (or destroy it) once the load generator exists.
+
+data "aws_ssm_parameter" "al2023" {
+  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+}
+
+resource "aws_security_group" "test_instance" {
+  count       = var.enable_test_instance ? 1 : 0
+  name        = "${var.name_prefix}-test-instance"
+  description = "Test instance: no inbound (Session Manager), all outbound"
+  vpc_id      = module.network.vpc_id
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "test" {
+  count                  = var.enable_test_instance ? 1 : 0
+  ami                    = data.aws_ssm_parameter.al2023.value
+  instance_type          = "t3.micro"
+  subnet_id              = module.network.primary_private_subnet_id
+  vpc_security_group_ids = [aws_security_group.test_instance[0].id]
+  iam_instance_profile   = module.iam.loadgen_instance_profile_name
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
+  tags = { Name = "${var.name_prefix}-test-instance" }
+}
+
+# Later phases add: module "cognito", "apigw", "kong", "scg", "loadgen", "monitoring".

@@ -1,0 +1,273 @@
+# Implementation steps: API gateway test-bed
+
+These steps build the test-bed described in Document 1, Sections 4–5, one layer at a time.
+**Finish each phase's "Done when" check before starting the next one.**
+
+Region: `eu-west-1` (Ireland). Everything is Terraform except the backend code and the test scripts.
+
+---
+
+## Phase 0: Prerequisites and repository
+
+1. **AWS account:** use the NCI-provisioned account, or your own isolated one.
+   - Create an **AWS Budget** alert (for example US$50) before anything else.
+   - Use an IAM user or SSO role, never the root account.
+2. **Install locally:**
+   - Java 21 and Maven 3.9+
+   - Docker
+   - AWS CLI v2 (`aws configure`, region `eu-west-1`)
+   - Terraform ≥ 1.6
+   - k6
+   - OWASP ZAP (or its Docker image)
+   - Python 3.11+
+   - Git
+3. **Create the repository** with this layout:
+
+```
+gateway-testbed/
+├── backend/                 # Spring Boot service, openapi.yaml, Dockerfile   (done)
+├── infra/                   # Terraform
+│   ├── modules/
+│   │   ├── network/         # VPC, subnets, NAT, security groups
+│   │   ├── backend/         # ECS cluster, backend service, internal NLB
+│   │   ├── cognito/         # user pool, resource server, app clients
+│   │   ├── apigw/           # AWS API Gateway REST API, VPC link, usage plan
+│   │   ├── kong/            # Kong OSS on ECS (DB-less)
+│   │   ├── scg/             # Spring Cloud Gateway on ECS + ElastiCache Redis
+│   │   ├── loadgen/         # k6 EC2 instance
+│   │   └── monitoring/      # Prometheus/Grafana, CloudWatch dashboards
+│   └── envs/testbed/        # main.tf wiring the modules together
+├── gateways/
+│   ├── kong/kong.yaml       # declarative config
+│   └── scg/                 # Spring Cloud Gateway application
+├── load-tests/              # k6 scripts: patterns + S1, S2, S3
+├── security-tests/          # ZAP automation plan + pytest checklist
+├── pipeline/                # collect, trim and summarise results
+├── analysis/                # notebooks: statistics + charts
+└── docs/                    # policy-equivalence matrix, versions, run log
+```
+
+4. **Record versions:** start `docs/versions.md` now. Each time you fix a version (Kong, Spring Cloud Gateway, k6, ZAP, Terraform providers), write it down there.
+
+**Done when:** the budget alert exists, `aws sts get-caller-identity` works, and the repository is pushed to GitHub.
+
+---
+
+## Phase 1: Backend application (code provided)
+
+1. `cd backend && mvn test`: all tests pass.
+2. `mvn package -DskipTests && java -jar target/backend.jar`
+3. In a second terminal, run `./scripts/smoke-backend.sh` and expect `failed: 0`.
+4. Build the Docker image and run the smoke test against the container.
+5. Create an ECR repository and push the image with a **fixed tag** (`1.0.0`). See `backend/README.md`.
+
+**Done when:** the image is in ECR and the local smoke test passes.
+
+---
+
+## Phase 2: Network and backend on ECS (Terraform: `network`, `backend`)
+
+1. **VPC:** `10.20.0.0/16`
+   - 2 public subnets and 2 private subnets, but all test components are placed in **one Availability Zone** (requirement R5).
+   - 1 NAT gateway, so private tasks can pull images. Alternatively, use VPC endpoints for ECR, S3 and CloudWatch Logs to save cost.
+2. **ECS cluster:** EC2 launch type, with an Auto Scaling group of a fixed size and the **same instance type** for all gateway hosts (start with `c5.large`).
+3. **Backend service:**
+   - 2 tasks, fixed count, with service autoscaling off.
+   - Task size: 1 vCPU and 1 GB.
+   - Container ports 8080 (API) and 8081 (actuator).
+4. **Internal NLB:**
+   - TCP listener on 8080, pointing at the backend target group.
+   - Health check: HTTP on port 8081, path `/actuator/health/readiness`.
+5. **Security groups:**
+   - The backend accepts 8080 only from the NLB, the gateway tasks and the load generator.
+   - Port 8081 is reachable only from monitoring and the NLB.
+
+**Done when:** from a temporary EC2 instance in the VPC, `./scripts/smoke-backend.sh http://<nlb-dns>:8080` passes.
+(Port 8081 isn't on the NLB listener, so test it against a task IP.)
+
+---
+
+## Phase 3: Identity (Terraform: `cognito`)
+
+1. Create a **user pool** with a **domain**, which is needed for the OAuth token endpoint.
+2. Create a **resource server**, identifier `testbed`, with three scopes:
+   - `items.read`
+   - `items.write`
+   - `admin`
+3. Create **app clients** that use the client-credentials grant, for machine tokens with scopes:
+   - `reader`: `testbed/items.read`
+   - `writer`: `testbed/items.read testbed/items.write`
+   - `admin`: all three scopes
+4. Create a **user client** for the OWASP API1 tests:
+   - Enable `ALLOW_USER_PASSWORD_AUTH`.
+   - Create users `user1` and `user2`.
+   - Their access tokens carry a `username` claim, which the gateway must match against `{userId}` in the path.
+   - Custom scopes are **not** issued on this flow, which is fine: the order routes need a valid token and an ownership check, not a scope.
+5. Write a small script `scripts/get-token.sh <client>` that calls the `/oauth2/token` endpoint and prints the access token.
+
+**Done when:** you can get a token for each client, and decoding one (for example with jwt.io) shows the expected `scope`, `client_id` and `iss` claims.
+
+---
+
+## Phase 4: Gateway 1, AWS API Gateway (Terraform: `apigw`)
+
+1. Create a **REST API** (regional, or private behind an interface VPC endpoint, which keeps all paths inside the VPC; recommended).
+2. Create a **VPC link** to the internal NLB.
+3. Define routes from `backend/openapi.yaml`. Every route is an HTTP proxy integration through the VPC link to `http://<nlb-dns>:8080/...`.
+4. Add a **Cognito authoriser**.
+   - Set OAuth scopes per method: `items.read` on GETs, `items.write` on POST, `admin` on `/api/admin/*`.
+   - Note: a method with *no* scopes expects the **ID token**; a method *with* scopes expects the **access token**.
+5. Turn on **request validation** for the body (the "Validate body" validator using the `CreateItem` model). This is the API3 control.
+6. Set up **throttling** with a usage plan or stage throttling (the rate and burst values come from the pilot).
+7. Leave **caching off**.
+8. **Owner check (API1):** the Cognito authoriser cannot match a claim to a path parameter by itself. Record the default result as **not supported natively**. For the hardened run, the option is a Lambda authoriser, which counts as custom code in your results.
+
+**Done when** the gateway smoke test passes:
+
+| Request | Expected status |
+|---|---|
+| valid reader token, `GET /api/items` | 200 |
+| no token | 401 |
+| reader token, `POST /api/items` | 403 |
+| reader token, `/api/admin/stats` | 403 |
+| burst over the limit | 429 |
+
+---
+
+## Phase 5: Gateway 2, Kong Gateway OSS (Terraform: `kong`, file: `gateways/kong/kong.yaml`)
+
+1. Run Kong on ECS on the same instance type, with `KONG_DATABASE=off` and `KONG_DECLARATIVE_CONFIG=/kong/kong.yaml`.
+2. In `kong.yaml`, define **one service** pointing at `http://<nlb-dns>:8080` and **routes** for each path group.
+3. Configure the **jwt plugin**:
+   - Set `key_claim_name: client_id`, so each Cognito app client becomes its own Kong **consumer**.
+   - Give every consumer a `jwt_secrets` entry with `algorithm: RS256`, `key: <app client id>` and Cognito's public key in PEM format (convert it from the user pool's JWKS).
+   - Set `claims_to_verify: [exp]`.
+4. Configure the **acl plugin**:
+   - Consumer groups: `reader`, `writer`, `admin`, `users`.
+   - Allow lists per route, for example `/api/admin` → `admin`.
+5. Configure the **rate-limiting plugin** with `policy: local` and the same per-client limit as AWS.
+6. Leave **proxy-cache** off.
+7. **API3 (body validation)** and **API1 (owner check):** Kong OSS has no request-validator plugin, so record these as **not supported natively**. For the hardened run, you can use the OSS `pre-function` plugin (Lua), which counts as custom code.
+
+**Done when:** the same gateway smoke test passes against Kong.
+
+---
+
+## Phase 6: Gateway 3, Spring Cloud Gateway (Terraform: `scg`, code: `gateways/scg/`)
+
+1. Create a new Spring Boot app with `spring-cloud-starter-gateway` (reactive, WebFlux), `spring-boot-starter-oauth2-resource-server` and `spring-boot-starter-data-redis-reactive`.
+2. **Routes:** a single route for `/api/**` pointing at `http://<nlb-dns>:8080`.
+3. **Security:**
+   - Set `spring.security.oauth2.resourceserver.jwt.issuer-uri` to the Cognito issuer.
+   - Add path rules: `hasAuthority('SCOPE_testbed/items.read')` on GETs, and so on.
+4. **Owner check (API1):** a custom `ReactiveAuthorizationManager` that compares the `username` claim with `{userId}`. This is native framework code, which is the framework-based model working as intended.
+5. **Body validation (API3):** a filter that rejects unknown JSON fields on `POST /api/items`.
+6. **Rate limiting:** the `RequestRateLimiter` filter with `RedisRateLimiter` (a token bucket), keyed on the token's `client_id`. Use ElastiCache Redis in the same Availability Zone.
+7. Run it on ECS on the same instance type and task size as Kong.
+
+**Done when:** the same gateway smoke test passes against Spring Cloud Gateway.
+
+---
+
+## Phase 7: Monitoring (Terraform: `monitoring`)
+
+1. For AWS API Gateway, enable CloudWatch metrics (Count, Latency, IntegrationLatency, 4XX, 5XX) and access logging.
+2. Enable ECS Container Insights to get CPU and memory for every task.
+3. Run Prometheus (scraping Kong's Prometheus plugin, `/actuator/prometheus` on Spring Cloud Gateway and the backend's `:8081`) and Grafana, either on one small EC2 instance or as ECS tasks.
+
+**Done when:** a dashboard shows live CPU, memory and request rate for every component.
+
+---
+
+## Phase 8: Load generator and k6 scripts (Terraform: `loadgen`, code: `load-tests/`)
+
+1. Run an EC2 instance (compute-optimised, for example `c5.xlarge`) in the **same Availability Zone**, with k6 installed.
+2. Write the k6 scripts:
+   - `patterns.js`: LIST, READ, CREATE and COMPUTE as functions; 80:20 GET-to-POST mix.
+   - `s1_step.js`: `ramping-arrival-rate` executor in 3-minute steps; stop when p95 > 500 ms or errors > 1%.
+   - `s2_constant.js`: `constant-arrival-rate` at 60% of the lowest S1 capacity for 10 minutes.
+   - `s3_ratelimit.js`: twice the limit at 1, 10, 50, 100 and 300 VUs, 10 minutes each.
+   - Each script takes `TARGET` (one of `apigw`, `kong`, `scg` or `baseline`) and `RUN_ID` as environment variables.
+   - Output goes to `--out csv=results/raw/<target>_<scenario>_<run>.csv` and `--summary-export=...json`.
+3. Write a runner script `run_campaign.sh`. It shuffles the gateway order within each block, calls `/internal/reset` and restarts the gateway tasks before each run, and logs everything to `docs/run-log.csv`.
+4. Keep the load generator's CPU below about 70% in every run, and log it.
+
+**Done when:** a 1-minute version of S2 runs against all four targets and writes four CSV files.
+
+---
+
+## Phase 9: Security harness (code: `security-tests/`)
+
+1. **ZAP:** create an automation-framework plan that imports `backend/openapi.yaml`, adds an `Authorization: Bearer <token>` header and runs the API scan against each gateway URL.
+2. **pytest checklist:** write one test per case in Table 3 of Document 1, each tagged with its OWASP category. For example:
+   - API2: no token, expired token, tampered signature, `alg: none`, wrong issuer.
+   - API5: reader token on `/api/admin/stats`; `DELETE` with a reader token.
+   - API1: `user1` token on `/api/users/user2/orders`.
+   - API3: `POST` with `"owner":"admin","featured":true`.
+   - API4: a burst over the limit; a 10 MB body.
+   - API8: TLS version, security headers, verbose errors, CORS.
+   - API9: `/api/v0/legacy`, `/internal/reset` and `/actuator/health` reached through the gateway.
+3. Write each result to `results/security/<gateway>_<config>.csv` with these columns: `case_id, owasp, gateway, config, outcome`.
+4. Run it twice per gateway, once with the **default** configuration and once with the **hardened** one.
+
+**Done when:** all three gateways have been tested in both configurations, and the CSV files are complete.
+
+---
+
+## Phase 10: Pilot
+
+1. Run short versions of S1–S3 on every target.
+2. Fix the following values and write them in `docs/pilot.md`:
+   - the S1 step size;
+   - the S2 rate;
+   - the **rate-limit value** (identical on all gateways);
+   - the S3 levels.
+3. Check that the AWS account-level throttling quota doesn't bind, that the load generator stays under about 70% CPU, and that the backend isn't saturating.
+
+**Done when:** the settings are frozen and written down. Don't change them after this point.
+
+---
+
+## Phase 11: Measurement campaign
+
+1. Run S1, S2 and S3 **10 times per target**, in randomised blocks.
+2. Stop and investigate any run with errors that aren't caused by policy (anything other than 401, 403 or 429); don't silently drop it. Record it in the run log.
+3. Measure operational overhead:
+   - deployment time (3 × `terraform apply` from empty, per gateway);
+   - lines of configuration;
+   - time to change the rate limit and see it take effect;
+   - cost at three traffic tiers.
+
+**Done when:** every planned run exists in `results/raw/` and in the run log.
+
+---
+
+## Phase 12: Data pipeline and analysis (code: `pipeline/`, `analysis/`)
+
+1. **Pipeline:** load the k6 CSVs, trim the warm-up (and the first and last 2 minutes for S3), and compute per-run values: p50, p95, p99, throughput, error rate, spillover, success rate, rate-limited failure rate and other failure rate. Write the results to `results/runs.csv`.
+2. **Analysis notebook:**
+   - Kruskal–Wallis, then Dunn's test with Holm correction (scikit-posthocs), plus ε² and bootstrap 95% confidence intervals, for H1 and H2.
+   - Cochran's Q, then McNemar with Holm correction (statsmodels), for H3.
+3. Produce every table and figure in Document 1, Table 7, and the decision matrix.
+
+**Done when:** the notebook runs top to bottom from raw data and produces all the figures.
+
+---
+
+## Phase 13: Teardown and cost control
+
+- Run `terraform destroy` whenever you're not actively testing. The NAT gateway, NLB, ElastiCache and EC2 instances all cost money while idle.
+- Keep the ECR image, `results/` and the Terraform state; everything else can be rebuilt in minutes.
+
+---
+
+## Suggested order and timing
+
+| Week | Phases |
+|---|---|
+| 1 | 0, 1, 2 |
+| 2 | 3, 4 |
+| 3 | 5, 6 |
+| 4 | 7, 8, 9 |
+| 5 | 10, then start 11 |
+| 6 | Finish 11, then 12 |

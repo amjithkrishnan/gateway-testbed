@@ -1,0 +1,21 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Credentials - never commit
+.aws/
+*.pem
+*.key
+.env
+
+# Build output
+backend/target/
+gateways/scg/target/
+
+# Results (kept in S3; commit only small summaries)
+results/raw/

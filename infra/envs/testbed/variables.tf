@@ -1,0 +1,39 @@
+variable "region" {
+  description = "AWS region for the whole test-bed."
+  type        = string
+  default     = "eu-west-1"
+}
+
+variable "name_prefix" {
+  description = "Prefix for resource names."
+  type        = string
+  default     = "testbed"
+}
+
+variable "budget_limit_usd" {
+  description = "Monthly cost budget in US dollars. Alerts fire at 50% and 80% of actual spend, and at 100% of forecast."
+  type        = number
+  default     = 50
+}
+
+variable "budget_email" {
+  description = "Email address that receives budget alerts."
+  type        = string
+}
+
+variable "backend_image" {
+  description = "Backend image in ECR with a fixed tag."
+  type        = string
+}
+
+variable "backend_instance_type" {
+  description = "EC2 type for the backend host (2 backend tasks of 1 vCPU / 1 GB each fit on a c5.large)."
+  type        = string
+  default     = "c5.large"
+}
+
+variable "enable_test_instance" {
+  description = "Create a small instance inside the VPC for manual checks via Session Manager."
+  type        = bool
+  default     = true
+}

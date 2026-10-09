@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (which is git-ignored) and fill in.
+region           = "eu-west-1"
+name_prefix      = "testbed"
+budget_limit_usd = 50
+budget_email     = "you@example.com"
+
+# Phase 2
+backend_image         = "<account-id>.dkr.ecr.eu-west-1.amazonaws.com/gateway-testbed-backend:1.0.0"
+backend_instance_type = "c5.large"
+enable_test_instance  = true
