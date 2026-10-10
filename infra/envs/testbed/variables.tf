@@ -83,3 +83,16 @@ variable "scg_hardened" {
   type        = bool
   default     = false
 }
+
+# ---------------------------------------------------------------- Phase 8
+
+variable "enable_loadgen" {
+  type    = bool
+  default = true
+}
+
+variable "loadgen_instance_type" {
+  description = "c5.xlarge for the campaign (after upgrading to the Paid plan); c7i-flex.large on the Free plan."
+  type        = string
+  default     = "c5.xlarge"
+}

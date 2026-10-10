@@ -1,0 +1,37 @@
+#!/bin/bash
+# Load generator bootstrap (runs once at first boot as root).
+set -euxo pipefail
+
+dnf install -y jq sysstat tar gzip
+
+# ---- k6, pinned version from the official GitHub release
+K6="${k6_version}"
+curl -fsSL -o /tmp/k6.tgz "https://github.com/grafana/k6/releases/download/$${K6}/k6-$${K6}-linux-amd64.tar.gz"
+tar -xzf /tmp/k6.tgz -C /tmp
+install -m 0755 "/tmp/k6-$${K6}-linux-amd64/k6" /usr/local/bin/k6
+k6 version
+
+# ---- network tuning for many concurrent connections
+cat > /etc/sysctl.d/90-loadgen.conf <<'CONF'
+net.ipv4.ip_local_port_range = 10240 65535
+net.ipv4.tcp_tw_reuse = 1
+net.core.somaxconn = 4096
+net.ipv4.tcp_max_syn_backlog = 4096
+fs.file-max = 2097152
+CONF
+sysctl --system
+
+# ---- testbed-sync: copy the latest scripts from the results bucket into the caller's home
+cat > /usr/local/bin/testbed-sync <<'SYNC'
+#!/bin/bash
+set -euo pipefail
+B=$(aws ssm get-parameter --region ${region} --name /${prefix}/infra/results_bucket --query Parameter.Value --output text)
+aws s3 sync "s3://$B/tools/" "$HOME/tools/" --region ${region} --exclude "*" --include "*.sh" --delete
+aws s3 sync "s3://$B/load-tests/" "$HOME/load-tests/" --region ${region} --delete
+sed -i 's/\r$//' "$HOME"/tools/*.sh "$HOME"/load-tests/*.sh "$HOME"/load-tests/*.js "$HOME"/load-tests/lib/*.js
+chmod +x "$HOME"/tools/*.sh "$HOME"/load-tests/*.sh
+echo "Synced scripts to $HOME/tools and $HOME/load-tests"
+SYNC
+chmod 755 /usr/local/bin/testbed-sync
+
+echo "loadgen bootstrap complete" > /var/log/loadgen-ready

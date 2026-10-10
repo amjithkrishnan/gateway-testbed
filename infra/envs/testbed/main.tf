@@ -164,8 +164,9 @@ module "apigw" {
   nlb_dns_name               = module.backend.nlb_dns_name
   user_pool_arn              = module.cognito.user_pool_arn
   resource_server_identifier = module.cognito.resource_server_identifier
-  throttle_rate_limit        = var.rate_limit_rps
-  throttle_burst_limit       = var.rate_limit_burst
+  # API Gateway caps: 10,000 req/s and burst 5,000 (account defaults)
+  throttle_rate_limit  = min(var.rate_limit_rps, 10000)
+  throttle_burst_limit = min(var.rate_limit_burst, 5000)
   enable_access_logs         = var.apigw_access_logs
 }
 
@@ -264,4 +265,42 @@ module "scg" {
   tls_key_parameter_arn = module.gateway_tls.key_parameter_arn
 }
 
-# Later phases add: module "loadgen", "monitoring".
+# ================================================================ Phase 8: load generator
+
+module "loadgen" {
+  count                 = var.enable_loadgen ? 1 : 0
+  source                = "../../modules/loadgen"
+  name_prefix           = var.name_prefix
+  region                = var.region
+  vpc_id                = module.network.vpc_id
+  subnet_id             = module.network.primary_private_subnet_id
+  instance_type         = var.loadgen_instance_type
+  instance_profile_name = module.iam.loadgen_instance_profile_name
+}
+
+# Target URLs and infrastructure names for the runner scripts (read with aws ssm get-parameter).
+resource "aws_ssm_parameter" "target" {
+  for_each = merge(
+    {
+      baseline = "http://${module.backend.nlb_dns_name}:8080"
+      apigw    = module.apigw.invoke_url
+      kong     = module.kong.url
+    },
+    var.scg_image == "" ? {} : { scg = module.scg[0].url },
+  )
+  name  = "/${var.name_prefix}/targets/${each.key}"
+  type  = "String"
+  value = each.value
+}
+
+resource "aws_ssm_parameter" "infra" {
+  for_each = {
+    results_bucket = aws_s3_bucket.results.bucket
+    cluster        = module.ecs_cluster.cluster_name
+  }
+  name  = "/${var.name_prefix}/infra/${each.key}"
+  type  = "String"
+  value = each.value
+}
+
+# Later phases add: module "monitoring".

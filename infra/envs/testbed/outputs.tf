@@ -90,3 +90,9 @@ output "scg_url" {
   description = "Spring Cloud Gateway base URL, reachable only from inside the VPC (self-signed TLS)."
   value       = try(module.scg[0].url, null)
 }
+
+# ---------------------------------------------------------------- Phase 8
+
+output "loadgen_instance_id" {
+  value = try(module.loadgen[0].instance_id, null)
+}

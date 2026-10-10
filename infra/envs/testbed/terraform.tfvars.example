@@ -20,3 +20,7 @@ gateway_instance_type = "c5.large"
 # Phase 6
 scg_image    = "<account-id>.dkr.ecr.eu-west-1.amazonaws.com/gateway-testbed-scg:1.0.0"
 scg_hardened = false
+
+# Phase 8
+loadgen_instance_type = "c5.xlarge"   # c7i-flex.large while on the Free plan
+enable_test_instance  = false         # the load generator replaces the test instance

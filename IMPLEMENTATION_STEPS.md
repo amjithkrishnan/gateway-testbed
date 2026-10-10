@@ -181,20 +181,25 @@ Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke te
 
 ---
 
-## Phase 8: Load generator and k6 scripts (Terraform: `loadgen`, code: `load-tests/`)
+## Phase 8: Load generator and k6 scripts (Terraform: `loadgen`, code: `load-tests/`; full steps: `infra/PHASE8.md`)
 
-1. Run an EC2 instance (compute-optimised, for example `c5.xlarge`) in the **same Availability Zone**, with k6 installed.
-2. Write the k6 scripts:
-   - `patterns.js`: LIST, READ, CREATE and COMPUTE as functions; 80:20 GET-to-POST mix.
-   - `s1_step.js`: `ramping-arrival-rate` executor in 3-minute steps; stop when p95 > 500 ms or errors > 1%.
-   - `s2_constant.js`: `constant-arrival-rate` at 60% of the lowest S1 capacity for 10 minutes.
-   - `s3_ratelimit.js`: twice the limit at 1, 10, 50, 100 and 300 VUs, 10 minutes each.
-   - Each script takes `TARGET` (one of `apigw`, `kong`, `scg` or `baseline`) and `RUN_ID` as environment variables.
-   - Output goes to `--out csv=results/raw/<target>_<scenario>_<run>.csv` and `--summary-export=...json`.
-3. Write a runner script `run_campaign.sh`. It shuffles the gateway order within each block, calls `/internal/reset` and restarts the gateway tasks before each run, and logs everything to `docs/run-log.csv`.
-4. Keep the load generator's CPU below about 70% in every run, and log it.
+1. Run an EC2 load generator in the **same Availability Zone**: c5.xlarge for the campaign (c7i-flex.large on the Free plan), with k6 v1.8.0 pinned and installed at boot.
+2. k6 scripts:
+   - `lib/common.js`: LIST, READ, CREATE and COMPUTE; 80:20 GET-to-POST mix (30/30/20/20).
+   - `s1_step.js`: `ramping-arrival-rate` in 3-minute steps. Every request is tagged with its step, so the summary gives p95 and errors per step. Capacity is the highest step with p95 < 500 ms and errors < 1 %. Early abort when clearly overloaded.
+   - `s2_constant.js`: `constant-arrival-rate` at `RATE` (60 % of the lowest S1 capacity) for 10 minutes after a 1-minute warm-up scenario.
+   - `s3_ratelimit.js`: twice the limit from exactly 1, 10, 50, 100 or 300 VUs, 10 minutes each. 429 is expected; allowed / limited / other are counted in the core window (first and last 2 minutes excluded).
+   - Inputs: `TARGET`, `BASE_URL` and tokens from the runner. Output: one `summary.json` per run (statistics per step, pattern or window), plus an optional raw CSV (`RAW=1`).
+3. `run_one.sh` / `run_campaign.sh`:
+   - shuffle the target order within each block;
+   - reset the backend on every task and restart Kong or SCG before each run;
+   - fetch tokens once per run;
+   - log load-generator CPU;
+   - upload to S3 and append to `run-log.csv`.
+4. Rate-limit **profiles**: performance (S1, S2: 10,000 req/s, so the limiter runs but never triggers) and rate-limit (S3: 100 req/s).
+5. Keep the load generator below about 70 % CPU in every run. The runner logs and flags it.
 
-**Done when:** a 1-minute version of S2 runs against all four targets and writes four CSV files.
+**Done when:** `COOLDOWN=15 ./run_campaign.sh s2 1 RATE=50 DURATION=60s WARMUP=10s` runs against all four targets and writes four summary files.
 
 ---
 

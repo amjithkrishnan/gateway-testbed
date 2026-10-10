@@ -142,6 +142,26 @@ resource "aws_iam_role_policy" "loadgen_params" {
   policy = data.aws_iam_policy_document.testbed_params_read.json
 }
 
+# The campaign runner resets the backend (needs task IPs) and restarts gateway tasks between runs.
+data "aws_iam_policy_document" "loadgen_ecs" {
+  statement {
+    sid = "ControlTestbedServices"
+    actions = [
+      "ecs:ListTasks",
+      "ecs:DescribeTasks",
+      "ecs:DescribeServices",
+      "ecs:UpdateService",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "loadgen_ecs" {
+  name   = "ecs-run-control"
+  role   = aws_iam_role.loadgen.id
+  policy = data.aws_iam_policy_document.loadgen_ecs.json
+}
+
 resource "aws_iam_instance_profile" "loadgen" {
   name = "${local.p}-loadgen"
   role = aws_iam_role.loadgen.name
