@@ -145,6 +145,12 @@ resource "aws_iam_role_policy" "loadgen_params" {
 # The campaign runner resets the backend (needs task IPs) and restarts gateway tasks between runs.
 data "aws_iam_policy_document" "loadgen_ecs" {
   statement {
+    sid       = "ReadRunMetrics"
+    actions   = ["cloudwatch:GetMetricData"]
+    resources = ["*"]
+  }
+
+  statement {
     sid = "ControlTestbedServices"
     actions = [
       "ecs:ListTasks",

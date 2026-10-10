@@ -9,6 +9,7 @@
 #   COOLDOWN  seconds between runs (default 60)
 #   CAMPAIGN  folder name (default <scenario>_<UTC date-time>)
 #   RESTART, RESET, RAW   passed on to run_one.sh
+#   COLLECT   1 = collect CloudWatch metrics for every run at the end (default 1)
 #
 # Examples:
 #   ./run_campaign.sh s2 1 RATE=50 DURATION=60s WARMUP=10s                       # Phase 8 check
@@ -45,3 +46,10 @@ for b in $(seq 1 "$BLOCKS"); do
   done
 done
 echo "Campaign $CAMPAIGN finished. Run log: ~/results/run-log.csv (also in S3 results/)."
+
+# Phase 7: CloudWatch resource and gateway metrics for every run (published with a few minutes' delay).
+if [[ "${COLLECT:-1}" == 1 ]]; then
+  echo "Waiting 4 minutes for CloudWatch, then collecting metrics ..."
+  sleep 240
+  "$HERE/collect_metrics.sh" "$CAMPAIGN"
+fi

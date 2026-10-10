@@ -171,13 +171,15 @@ Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke te
 
 ---
 
-## Phase 7: Monitoring (Terraform: `monitoring`)
+## Phase 7: Monitoring (script: `load-tests/collect_metrics.sh`; full steps: `infra/PHASE7.md`)
 
-1. For AWS API Gateway, enable CloudWatch metrics (Count, Latency, IntegrationLatency, 4XX, 5XX) and access logging.
-2. Enable ECS Container Insights to get CPU and memory for every task.
-3. Run Prometheus (scraping Kong's Prometheus plugin, `/actuator/prometheus` on Spring Cloud Gateway and the backend's `:8081`) and Grafana, either on one small EC2 instance or as ECS tasks.
+1. **Gateway and backend CPU and memory:** ECS Container Insights (already on), per service, 1-minute resolution.
+2. **AWS API Gateway:** API-level CloudWatch metrics (Count, Latency, IntegrationLatency, 4XX, 5XX). The managed-service overhead is `Latency − IntegrationLatency`.
+3. **Load generator:** `vmstat` per run (Phase 8).
+4. `collect_metrics.sh <campaign>` pulls the metrics for each run's time window into `<run_id>.metrics.json`. `run_campaign.sh` calls it automatically at the end.
+5. No Prometheus or Grafana server: one external measurement source for every target, nothing extra competing for resources, no added cost. The 1-minute resolution is a stated limitation.
 
-**Done when:** a dashboard shows live CPU, memory and request rate for every component.
+**Done when:** every run of a test campaign has a `.metrics.json` with gateway CPU and memory (kong, scg) or API Gateway overhead (apigw).
 
 ---
 
