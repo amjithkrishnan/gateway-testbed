@@ -154,19 +154,20 @@ Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke te
 
 ---
 
-## Phase 6: Gateway 3, Spring Cloud Gateway (Terraform: `scg`, code: `gateways/scg/`)
+## Phase 6: Gateway 3, Spring Cloud Gateway (Terraform: `scg`, code: `gateways/scg/`; full steps: `infra/PHASE6.md`)
 
-1. Create a new Spring Boot app with `spring-cloud-starter-gateway` (reactive, WebFlux), `spring-boot-starter-oauth2-resource-server` and `spring-boot-starter-data-redis-reactive`.
-2. **Routes:** a single route for `/api/**` pointing at `http://<nlb-dns>:8080`.
-3. **Security:**
-   - Set `spring.security.oauth2.resourceserver.jwt.issuer-uri` to the Cognito issuer.
-   - Add path rules: `hasAuthority('SCOPE_testbed/items.read')` on GETs, and so on.
-4. **Owner check (API1):** a custom `ReactiveAuthorizationManager` that compares the `username` claim with `{userId}`. This is native framework code, which is the framework-based model working as intended.
-5. **Body validation (API3):** a filter that rejects unknown JSON fields on `POST /api/items`.
-6. **Rate limiting:** the `RequestRateLimiter` filter with `RedisRateLimiter` (a token bucket), keyed on the token's `client_id`. Use ElastiCache Redis in the same Availability Zone.
-7. Run it on ECS on the same instance type and task size as Kong.
+1. A Spring Boot 3.5.6 app with Spring Cloud 2025.0: `spring-cloud-starter-gateway-server-webflux` (reactive, Netty), `spring-boot-starter-oauth2-resource-server` and `spring-boot-starter-data-redis-reactive`.
+2. **Routes** (in Java, `RouteConfig`): public `GET /api/ping`, and `/api/**` → `http://<nlb-dns>:8080`.
+3. **Security** (`SecurityConfig`):
+   - `issuer-uri` set to the Cognito issuer, so Spring fetches the JWKS itself;
+   - scope rules per path and method;
+   - wrong scope → 403.
+4. **Owner check (API1):** `OwnerAuthorizationManager` compares the `username` claim with `{userId}`. It's on only when `scg_hardened = true`. This is native framework code: the framework-based model working as intended.
+5. **Body validation (API3):** `CreateItemValidator` rejects unknown or invalid fields on `POST /api/items`. It's also on only when hardened.
+6. **Rate limiting:** `RequestRateLimiter` + `RedisRateLimiter` (a token bucket), keyed on `client_id`. Redis runs as a **sidecar container** in the same task (in-memory, same host), not ElastiCache. Note this as a limitation: lower cost and Free-plan friendly, but not a managed Redis.
+7. Run it on ECS on the same instance type and task size as Kong: 1 task, 2 vCPU / 3 GB in total, HTTPS on 8443 with the shared self-signed certificate.
 
-**Done when:** the same gateway smoke test passes against Spring Cloud Gateway.
+**Done when:** `scripts/smoke-gateway.sh https://scg.testbed.internal:8443 scg` reports 0 required failures; the hardened run shows G17 = 403 and G18 = 400.
 
 ---
 

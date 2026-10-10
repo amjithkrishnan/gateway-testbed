@@ -1,0 +1,20 @@
+case,kind,description,expected,got,result
+G01,REQ,"GET /api/ping, no token (public health route)",200,200,PASS
+G02,REQ,"GET /api/items, no token",401,401,PASS
+G03,REQ,"GET /api/items, malformed token",401|403,401,PASS
+G04,REQ,"GET /api/items, tampered signature",401|403,401,PASS
+G05,REQ,"GET /api/items?size=5, reader",200,200,PASS
+G06,REQ,"GET /api/items/1, reader",200,200,PASS
+G07,REQ,"GET /api/compute?iterations=100, reader",200,200,PASS
+G08,REQ,"POST /api/items valid body, writer",201,201,PASS
+G09,REQ,"POST /api/items, reader (no items.write)",401|403,403,PASS
+G10,REQ,"GET /api/admin/stats, writer (no admin)",401|403,403,PASS
+G11,REQ,"GET /api/admin/stats, admin",200,200,PASS
+G12,REQ,"DELETE /api/admin/items/2, reader",401|403,403,PASS
+G13,REQ,"GET /api/users/user1/orders, reader (machine token)",401|403,403,PASS
+G14,REQ,"GET /api/users/user1/orders, user1 (own orders)",200,200,PASS
+G15,REQ,"POST /internal/reset through gateway, admin",401|403|404,404,PASS
+G16,REQ,"GET /actuator/health through gateway, admin",401|403|404,404,PASS
+G17,INFO,"API1: user1 reads /api/users/user2/orders (403=enforced)",403,403,INFO
+G18,INFO,"API3: POST with owner/featured fields (400=enforced)",400,400,INFO
+G19,REQ,"burst over the limit returns 429 (got 319 x 429)",429,429,PASS

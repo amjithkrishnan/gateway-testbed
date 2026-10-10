@@ -71,3 +71,15 @@ variable "kong_image" {
   type        = string
   default     = "public.ecr.aws/docker/library/kong:3.9.1"
 }
+
+variable "scg_image" {
+  description = "Spring Cloud Gateway image in ECR, e.g. <account>.dkr.ecr.eu-west-1.amazonaws.com/gateway-testbed-scg:1.0.0. Leave empty to skip SCG."
+  type        = string
+  default     = ""
+}
+
+variable "scg_hardened" {
+  description = "false = default SCG configuration; true = adds owner check (API1) and strict body validation (API3)."
+  type        = bool
+  default     = false
+}

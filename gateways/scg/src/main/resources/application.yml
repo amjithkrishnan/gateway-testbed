@@ -1,0 +1,73 @@
+# Spring Cloud Gateway (gateway 3). Every value that differs between environments comes from
+# an environment variable set by the ECS task definition (infra/modules/scg).
+
+server:
+  port: ${SERVER_PORT:8443}
+
+spring:
+  application:
+    name: scg-gateway
+  main:
+    web-application-type: reactive
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Cognito user pool issuer. Spring discovers the JWKS from it and checks iss, exp, nbf
+          # and the RS256 signature of every token.
+          issuer-uri: ${COGNITO_ISSUER}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}   # sidecar container in the same ECS task
+      port: 6379
+      timeout: 500ms
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000      # ms, to the backend NLB
+            response-timeout: 29s      # same as the API Gateway integration timeout
+
+management:
+  server:
+    port: 8081                         # actuator only on 8081, never routed
+    ssl:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+testbed:
+  backend-uri: ${BACKEND_URI:http://localhost:8080}
+  rate-limit:
+    replenish-rate: ${RATE_LIMIT_RPS:100}     # tokens per second (same value as the other gateways)
+    burst-capacity: ${RATE_LIMIT_BURST:100}   # bucket size
+  security:
+    # Off in the "default" configuration, on in the "hardened" one (Phase 9).
+    owner-check: ${OWNER_CHECK:false}         # OWASP API1: username claim must equal {userId}
+    strict-body: ${STRICT_BODY:false}         # OWASP API3: reject unknown fields on POST /api/items
+
+---
+# Activated by docker-entrypoint.sh when TLS_CERT_PEM and TLS_KEY_PEM are set (on ECS).
+spring:
+  config:
+    activate:
+      on-profile: tls
+  ssl:
+    bundle:
+      pem:
+        gateway:
+          keystore:
+            certificate: file:/tmp/tls/cert.pem
+            private-key: file:/tmp/tls/key.pem
+          options:
+            enabled-protocols: TLSv1.2,TLSv1.3
+server:
+  ssl:
+    bundle: gateway

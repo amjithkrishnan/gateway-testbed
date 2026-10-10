@@ -5,64 +5,64 @@
   - "group": "reader"
   "jwt_secrets":
   - "algorithm": "RS256"
-    "key": "59q4i8e6icp263machl2t1all2"
+    "key": "37gaut6ffd9ddh99nbs5t5btqm"
     "rsa_public_key": |
       -----BEGIN PUBLIC KEY-----
-      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
-      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
-      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
-      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
-      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
-      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
-      zwIDAQAB
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz0pzpGUR0TEIgXV8rZQL
+      yJHKqaLXpL+Rte5B49ZFmAa87cFMg8Kzoj1UzJpj85icRj6GjpYSaNpmRGsI2RPZ
+      XlncwV92SNp5+CddYrjcKZkpIjhaV3emutmCX3Iy5r3ZlNkBaaHQxf8uykWracPe
+      2IXyn/M7opX88WLBXPEQjjWmNDCT/3G1T/+PRc+1Y0IYOqjSMEzOKFlRFywyFaSH
+      2rCmq6R1kkQvh3KrCzas+cAD3qcX61HOfixU5KH34Xod3xx6/dBS7J4BdG3ZAIzo
+      L2S1ECZwMRufLDNh6nzc2HIqUaQ+lDKTcDtjY6sKpMbdQz0Z/sfKUxxEsaF5moYQ
+      NQIDAQAB
       -----END PUBLIC KEY-----
   "username": "reader"
 - "acls":
   - "group": "writer"
   "jwt_secrets":
   - "algorithm": "RS256"
-    "key": "guahsd9umof8nglqqu4b01duo"
+    "key": "1lukr518titmutj7uv5iht9d0q"
     "rsa_public_key": |
       -----BEGIN PUBLIC KEY-----
-      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
-      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
-      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
-      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
-      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
-      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
-      zwIDAQAB
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz0pzpGUR0TEIgXV8rZQL
+      yJHKqaLXpL+Rte5B49ZFmAa87cFMg8Kzoj1UzJpj85icRj6GjpYSaNpmRGsI2RPZ
+      XlncwV92SNp5+CddYrjcKZkpIjhaV3emutmCX3Iy5r3ZlNkBaaHQxf8uykWracPe
+      2IXyn/M7opX88WLBXPEQjjWmNDCT/3G1T/+PRc+1Y0IYOqjSMEzOKFlRFywyFaSH
+      2rCmq6R1kkQvh3KrCzas+cAD3qcX61HOfixU5KH34Xod3xx6/dBS7J4BdG3ZAIzo
+      L2S1ECZwMRufLDNh6nzc2HIqUaQ+lDKTcDtjY6sKpMbdQz0Z/sfKUxxEsaF5moYQ
+      NQIDAQAB
       -----END PUBLIC KEY-----
   "username": "writer"
 - "acls":
   - "group": "admin"
   "jwt_secrets":
   - "algorithm": "RS256"
-    "key": "6mriouhn0n0nohao03mihebpn1"
+    "key": "71bg32b4ebfcosluhgakv8uemo"
     "rsa_public_key": |
       -----BEGIN PUBLIC KEY-----
-      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
-      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
-      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
-      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
-      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
-      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
-      zwIDAQAB
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz0pzpGUR0TEIgXV8rZQL
+      yJHKqaLXpL+Rte5B49ZFmAa87cFMg8Kzoj1UzJpj85icRj6GjpYSaNpmRGsI2RPZ
+      XlncwV92SNp5+CddYrjcKZkpIjhaV3emutmCX3Iy5r3ZlNkBaaHQxf8uykWracPe
+      2IXyn/M7opX88WLBXPEQjjWmNDCT/3G1T/+PRc+1Y0IYOqjSMEzOKFlRFywyFaSH
+      2rCmq6R1kkQvh3KrCzas+cAD3qcX61HOfixU5KH34Xod3xx6/dBS7J4BdG3ZAIzo
+      L2S1ECZwMRufLDNh6nzc2HIqUaQ+lDKTcDtjY6sKpMbdQz0Z/sfKUxxEsaF5moYQ
+      NQIDAQAB
       -----END PUBLIC KEY-----
   "username": "admin"
 - "acls":
   - "group": "users"
   "jwt_secrets":
   - "algorithm": "RS256"
-    "key": "52l4td3elut0l8gr4gvse5947k"
+    "key": "1mepged3f4c65msuufhu2qod2c"
     "rsa_public_key": |
       -----BEGIN PUBLIC KEY-----
-      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
-      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
-      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
-      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
-      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
-      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
-      zwIDAQAB
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz0pzpGUR0TEIgXV8rZQL
+      yJHKqaLXpL+Rte5B49ZFmAa87cFMg8Kzoj1UzJpj85icRj6GjpYSaNpmRGsI2RPZ
+      XlncwV92SNp5+CddYrjcKZkpIjhaV3emutmCX3Iy5r3ZlNkBaaHQxf8uykWracPe
+      2IXyn/M7opX88WLBXPEQjjWmNDCT/3G1T/+PRc+1Y0IYOqjSMEzOKFlRFywyFaSH
+      2rCmq6R1kkQvh3KrCzas+cAD3qcX61HOfixU5KH34Xod3xx6/dBS7J4BdG3ZAIzo
+      L2S1ECZwMRufLDNh6nzc2HIqUaQ+lDKTcDtjY6sKpMbdQz0Z/sfKUxxEsaF5moYQ
+      NQIDAQAB
       -----END PUBLIC KEY-----
   "username": "users"
 "services":
@@ -74,7 +74,7 @@
     "paths":
     - "/api/ping"
     "strip_path": false
-  "url": "http://testbed-backend-nlb-e03cd01d987e4237.elb.eu-west-1.amazonaws.com:8080"
+  "url": "http://testbed-backend-nlb-5402248a1b45c15b.elb.eu-west-1.amazonaws.com:8080"
 - "name": "api"
   "plugins":
   - "config":
@@ -137,4 +137,4 @@
         - "admin"
       "name": "acl"
     "strip_path": false
-  "url": "http://testbed-backend-nlb-e03cd01d987e4237.elb.eu-west-1.amazonaws.com:8080"
+  "url": "http://testbed-backend-nlb-5402248a1b45c15b.elb.eu-west-1.amazonaws.com:8080"

@@ -16,3 +16,7 @@ apigw_access_logs = false
 
 # Phase 5+ (same type for every self-hosted gateway; c7i-flex.large while on the Free plan)
 gateway_instance_type = "c5.large"
+
+# Phase 6
+scg_image    = "<account-id>.dkr.ecr.eu-west-1.amazonaws.com/gateway-testbed-scg:1.0.0"
+scg_hardened = false

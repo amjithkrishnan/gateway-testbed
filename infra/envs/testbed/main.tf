@@ -225,4 +225,43 @@ module "kong" {
   tls_key_parameter_arn  = module.gateway_tls.key_parameter_arn
 }
 
-# Later phases add: module "scg", "loadgen", "monitoring".
+# ================================================================ Phase 6: Spring Cloud Gateway
+# Created only once scg_image is set (the image must be built and pushed to ECR first).
+
+module "scg_hosts" {
+  count                 = var.scg_image == "" ? 0 : 1
+  source                = "../../modules/ecs_hosts"
+  name_prefix           = var.name_prefix
+  role                  = "scg"
+  cluster_name          = module.ecs_cluster.cluster_name
+  vpc_id                = module.network.vpc_id
+  subnet_id             = module.network.primary_private_subnet_id
+  instance_type         = var.gateway_instance_type
+  host_count            = 1
+  instance_profile_name = module.iam.ecs_instance_profile_name
+}
+
+module "scg" {
+  count                 = var.scg_image == "" ? 0 : 1
+  source                = "../../modules/scg"
+  name_prefix           = var.name_prefix
+  region                = var.region
+  vpc_id                = module.network.vpc_id
+  vpc_cidr              = module.network.vpc_cidr
+  subnet_id             = module.network.primary_private_subnet_id
+  cluster_name          = module.ecs_cluster.cluster_name
+  host_role             = module.scg_hosts[0].role
+  execution_role_arn    = module.iam.ecs_task_execution_role_arn
+  namespace_id          = aws_service_discovery_private_dns_namespace.gateways.id
+  namespace_name        = aws_service_discovery_private_dns_namespace.gateways.name
+  image                 = var.scg_image
+  backend_nlb_dns       = module.backend.nlb_dns_name
+  cognito_issuer        = module.cognito.issuer
+  rate_limit_rps        = var.rate_limit_rps
+  rate_limit_burst      = var.rate_limit_burst
+  hardened              = var.scg_hardened
+  tls_cert_pem          = module.gateway_tls.cert_pem
+  tls_key_parameter_arn = module.gateway_tls.key_parameter_arn
+}
+
+# Later phases add: module "loadgen", "monitoring".

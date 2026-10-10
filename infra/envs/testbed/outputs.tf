@@ -83,3 +83,10 @@ output "kong_declarative_config" {
   description = "Kong configuration under test. Save with: terraform output -raw kong_declarative_config > ..\\..\\..\\docs\\kong-config.yaml"
   value       = module.kong.declarative_config
 }
+
+# ---------------------------------------------------------------- Phase 6
+
+output "scg_url" {
+  description = "Spring Cloud Gateway base URL, reachable only from inside the VPC (self-signed TLS)."
+  value       = try(module.scg[0].url, null)
+}
