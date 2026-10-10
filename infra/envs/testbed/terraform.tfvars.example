@@ -13,3 +13,6 @@ enable_test_instance  = true
 rate_limit_rps    = 100
 rate_limit_burst  = 100
 apigw_access_logs = false
+
+# Phase 5+ (same type for every self-hosted gateway; c7i-flex.large while on the Free plan)
+gateway_instance_type = "c5.large"

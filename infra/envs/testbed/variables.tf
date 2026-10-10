@@ -57,3 +57,17 @@ variable "apigw_access_logs" {
   type        = bool
   default     = false
 }
+
+# ---------------------------------------------------------------- Phase 5+ (self-hosted gateways)
+
+variable "gateway_instance_type" {
+  description = "EC2 type for each self-hosted gateway host (Kong, Spring Cloud Gateway). Must be the same for both; use the same family as the backend."
+  type        = string
+  default     = "c5.large"
+}
+
+variable "kong_image" {
+  description = "Kong Gateway OSS image, fixed tag."
+  type        = string
+  default     = "public.ecr.aws/docker/library/kong:3.9.1"
+}

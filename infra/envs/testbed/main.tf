@@ -169,4 +169,60 @@ module "apigw" {
   enable_access_logs         = var.apigw_access_logs
 }
 
-# Later phases add: module "kong", "scg", "loadgen", "monitoring".
+# ================================================================ Phase 5: shared gateway pieces + Kong
+
+# Private DNS for the self-hosted gateways: kong.testbed.internal, scg.testbed.internal
+resource "aws_service_discovery_private_dns_namespace" "gateways" {
+  name = "${var.name_prefix}.internal"
+  vpc  = module.network.vpc_id
+}
+
+module "gateway_tls" {
+  source        = "../../modules/gateway_tls"
+  name_prefix   = var.name_prefix
+  dns_namespace = aws_service_discovery_private_dns_namespace.gateways.name
+}
+
+# Written by scripts/make-kong-key.ps1 (public key of the Cognito access-token signer).
+locals {
+  kong_key_file = "${path.root}/../../../gateways/kong/cognito-key.json"
+  kong_key      = fileexists(local.kong_key_file) ? jsondecode(file(local.kong_key_file)) : { user_pool_id = "", kid = "", pem = "" }
+}
+
+module "kong_hosts" {
+  source                = "../../modules/ecs_hosts"
+  name_prefix           = var.name_prefix
+  role                  = "kong"
+  cluster_name          = module.ecs_cluster.cluster_name
+  vpc_id                = module.network.vpc_id
+  subnet_id             = module.network.primary_private_subnet_id
+  instance_type         = var.gateway_instance_type
+  host_count            = 1
+  instance_profile_name = module.iam.ecs_instance_profile_name
+}
+
+module "kong" {
+  source                 = "../../modules/kong"
+  name_prefix            = var.name_prefix
+  region                 = var.region
+  vpc_id                 = module.network.vpc_id
+  vpc_cidr               = module.network.vpc_cidr
+  subnet_id              = module.network.primary_private_subnet_id
+  cluster_name           = module.ecs_cluster.cluster_name
+  host_role              = module.kong_hosts.role
+  execution_role_arn     = module.iam.ecs_task_execution_role_arn
+  namespace_id           = aws_service_discovery_private_dns_namespace.gateways.id
+  namespace_name         = aws_service_discovery_private_dns_namespace.gateways.name
+  image                  = var.kong_image
+  backend_nlb_dns        = module.backend.nlb_dns_name
+  rate_limit_rps         = var.rate_limit_rps
+  client_ids             = module.cognito.machine_client_ids
+  user_client_id         = module.cognito.user_client_id
+  user_pool_id           = module.cognito.user_pool_id
+  cognito_access_key_pem = local.kong_key.pem
+  cognito_key_pool_id    = local.kong_key.user_pool_id
+  tls_cert_pem           = module.gateway_tls.cert_pem
+  tls_key_parameter_arn  = module.gateway_tls.key_parameter_arn
+}
+
+# Later phases add: module "scg", "loadgen", "monitoring".

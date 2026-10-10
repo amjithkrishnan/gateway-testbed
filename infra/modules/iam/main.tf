@@ -57,6 +57,22 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+# Lets ECS inject SSM parameters as container secrets (the gateways' TLS private key).
+# SecureStrings use the AWS-managed aws/ssm key, which needs no extra KMS permission.
+resource "aws_iam_role_policy" "ecs_task_execution_params" {
+  name = "testbed-parameters-read"
+  role = aws_iam_role.ecs_task_execution.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "ReadTestbedParameters"
+      Effect   = "Allow"
+      Action   = ["ssm:GetParameters", "ssm:GetParameter"]
+      Resource = "arn:aws:ssm:*:*:parameter/${local.p}/*"
+    }]
+  })
+}
+
 # ---------------------------------------------------------------- ECS container instance role
 
 resource "aws_iam_role" "ecs_instance" {

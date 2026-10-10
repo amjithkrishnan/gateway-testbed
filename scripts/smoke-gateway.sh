@@ -4,6 +4,7 @@
 #
 #   ./smoke-gateway.sh <base-url> [label]
 #   ./smoke-gateway.sh https://abc123.execute-api.eu-west-1.amazonaws.com/v1 apigw
+#   ./smoke-gateway.sh https://kong.testbed.internal:8443 kong
 #
 # REQUIRED checks must pass for the "Done when" of each gateway phase.
 # INFO checks record how the gateway behaves for controls that may not be native
@@ -13,7 +14,8 @@ BASE="${1:?usage: smoke-gateway.sh <base-url> [label]}"
 LABEL="${2:-gateway}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 BASE="${BASE%/}"
-CURL=(curl -s -o /dev/null -w '%{http_code}' --max-time 15)
+# -k: Kong and Spring Cloud Gateway use the test-bed's self-signed certificate.
+CURL=(curl -sk -o /dev/null -w '%{http_code}' --max-time 15)
 
 pass=0; fail=0
 OUT="smoke_${LABEL}_$(date +%Y%m%d-%H%M%S).csv"
@@ -78,7 +80,7 @@ CFG=$(mktemp)
 for _ in $(seq 1 600); do
   printf 'url = "%s/api/items?size=1"\noutput = "/dev/null"\n' "$BASE" >> "$CFG"
 done
-CODES=$(curl -s --parallel --parallel-max 100 -H "$(auth "$R")" -w '%{http_code}\n' -K "$CFG" | sort | uniq -c)
+CODES=$(curl -sk --parallel --parallel-max 100 -H "$(auth "$R")" -w '%{http_code}\n' -K "$CFG" | sort | uniq -c)
 rm -f "$CFG"
 echo "$CODES" | sed 's/^/        /'
 N429=$(echo "$CODES" | awk '$2=="429"{print $1}'); N429=${N429:-0}

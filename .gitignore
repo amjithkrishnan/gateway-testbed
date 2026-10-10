@@ -19,3 +19,6 @@ gateways/scg/target/
 
 # Results (kept in S3; commit only small summaries)
 results/raw/
+
+# Generated per Cognito user pool by scripts/make-kong-key.ps1 (public key; rebuilt after every Cognito rebuild)
+gateways/kong/cognito-key.json

@@ -136,22 +136,21 @@ Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke te
 
 ---
 
-## Phase 5: Gateway 2, Kong Gateway OSS (Terraform: `kong`, file: `gateways/kong/kong.yaml`)
+## Phase 5: Gateway 2, Kong Gateway OSS (Terraform: `kong`, `gateway_tls`; full steps: `infra/PHASE5.md`)
 
-1. Run Kong on ECS on the same instance type, with `KONG_DATABASE=off` and `KONG_DECLARATIVE_CONFIG=/kong/kong.yaml`.
-2. In `kong.yaml`, define **one service** pointing at `http://<nlb-dns>:8080` and **routes** for each path group.
-3. Configure the **jwt plugin**:
-   - Set `key_claim_name: client_id`, so each Cognito app client becomes its own Kong **consumer**.
-   - Give every consumer a `jwt_secrets` entry with `algorithm: RS256`, `key: <app client id>` and Cognito's public key in PEM format (convert it from the user pool's JWKS).
-   - Set `claims_to_verify: [exp]`.
-4. Configure the **acl plugin**:
-   - Consumer groups: `reader`, `writer`, `admin`, `users`.
-   - Allow lists per route, for example `/api/admin` → `admin`.
-5. Configure the **rate-limiting plugin** with `policy: local` and the same per-client limit as AWS.
-6. Leave **proxy-cache** off.
-7. **API3 (body validation)** and **API1 (owner check):** Kong OSS has no request-validator plugin, so record these as **not supported natively**. For the hardened run, you can use the OSS `pre-function` plugin (Lua), which counts as custom code.
+1. Run Kong OSS 3.9.1 on ECS, on its own host of the same instance type as Spring Cloud Gateway: 1 task, `KONG_DATABASE=off`, HTTPS on 8443 with the shared self-signed RSA-2048 certificate, TLS 1.2 minimum.
+2. Terraform builds the declarative configuration from its own values (backend NLB, Cognito client ids, rate limit) and passes it as `KONG_DECLARATIVE_CONFIG_STRING`. There is no hand-edited `kong.yaml`; `terraform output kong_declarative_config` prints it for the appendix.
+3. Two services: `public` (`/api/ping`, no plugins) and `api` (all other routes).
+4. **jwt plugin** on `api`:
+   - `key_claim_name: client_id`, so each Cognito app client is a Kong **consumer**;
+   - RS256 credentials using the Cognito *access-token* public key, written by `scripts/make-kong-key.ps1` to `gateways/kong/cognito-key.json`;
+   - `claims_to_verify: [exp]`.
+5. **acl plugin** per route. Groups: `reader`, `writer`, `admin`, `users`.
+6. **rate-limiting plugin** on `api`: `second = rate_limit_rps`, `policy: local`, `limit_by: consumer`.
+7. Leave **proxy-cache** off and proxy access logs off (parity with API Gateway).
+8. **API3 (body validation)** and **API1 (owner check)** aren't native in Kong OSS. Record them as **not supported natively**; the hardened run may use the `pre-function` plugin (Lua), which counts as custom code.
 
-**Done when:** the same gateway smoke test passes against Kong.
+**Done when:** `scripts/smoke-gateway.sh https://kong.testbed.internal:8443 kong` reports 0 required failures.
 
 ---
 

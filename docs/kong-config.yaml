@@ -1,0 +1,140 @@
+﻿"_format_version": "3.0"
+"_transform": true
+"consumers":
+- "acls":
+  - "group": "reader"
+  "jwt_secrets":
+  - "algorithm": "RS256"
+    "key": "59q4i8e6icp263machl2t1all2"
+    "rsa_public_key": |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
+      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
+      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
+      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
+      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
+      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
+      zwIDAQAB
+      -----END PUBLIC KEY-----
+  "username": "reader"
+- "acls":
+  - "group": "writer"
+  "jwt_secrets":
+  - "algorithm": "RS256"
+    "key": "guahsd9umof8nglqqu4b01duo"
+    "rsa_public_key": |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
+      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
+      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
+      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
+      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
+      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
+      zwIDAQAB
+      -----END PUBLIC KEY-----
+  "username": "writer"
+- "acls":
+  - "group": "admin"
+  "jwt_secrets":
+  - "algorithm": "RS256"
+    "key": "6mriouhn0n0nohao03mihebpn1"
+    "rsa_public_key": |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
+      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
+      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
+      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
+      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
+      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
+      zwIDAQAB
+      -----END PUBLIC KEY-----
+  "username": "admin"
+- "acls":
+  - "group": "users"
+  "jwt_secrets":
+  - "algorithm": "RS256"
+    "key": "52l4td3elut0l8gr4gvse5947k"
+    "rsa_public_key": |
+      -----BEGIN PUBLIC KEY-----
+      MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2bOw7R7CRcv9XM2aDilg
+      BaH8n+a5Pe4TQYbz12gYAlZUB9NMHNEpgu9Yw5AfxBo/JXBDCoEXHr5j/AZK2MJV
+      7vKFNYzG4GugwyZuDkv444FxzP/gX5iRdD/IYNyBTdtKNqYB8HxW1e9XdZgJVtlU
+      k8Limu+0njq3yKGjThppOgfhg23qc5KTtzbLCiXPlopsv4VQ4yAj/PXYbOvBwehb
+      2EwyYB7aLedvdjL+/9/z6pyU7bW7bK7Tna/GHR9V+0GMVddPzrPWlrkJqyLMjVmr
+      EVIta60BjiMrFbrOu1e/LgDipHSUodXsJ9ypW8SoHDiFA6qvgzz5RMJzSAcfiB3z
+      zwIDAQAB
+      -----END PUBLIC KEY-----
+  "username": "users"
+"services":
+- "name": "public"
+  "routes":
+  - "methods":
+    - "GET"
+    "name": "ping"
+    "paths":
+    - "/api/ping"
+    "strip_path": false
+  "url": "http://testbed-backend-nlb-e03cd01d987e4237.elb.eu-west-1.amazonaws.com:8080"
+- "name": "api"
+  "plugins":
+  - "config":
+      "claims_to_verify":
+      - "exp"
+      "key_claim_name": "client_id"
+    "name": "jwt"
+  - "config":
+      "limit_by": "consumer"
+      "policy": "local"
+      "second": 100
+    "name": "rate-limiting"
+  "routes":
+  - "methods":
+    - "GET"
+    "name": "items-read"
+    "paths":
+    - "/api/items"
+    - "/api/compute"
+    "plugins":
+    - "config":
+        "allow":
+        - "reader"
+        - "writer"
+        - "admin"
+      "name": "acl"
+    "strip_path": false
+  - "methods":
+    - "POST"
+    "name": "items-write"
+    "paths":
+    - "/api/items"
+    "plugins":
+    - "config":
+        "allow":
+        - "writer"
+        - "admin"
+      "name": "acl"
+    "strip_path": false
+  - "methods":
+    - "GET"
+    "name": "orders"
+    "paths":
+    - "/api/users"
+    "plugins":
+    - "config":
+        "allow":
+        - "users"
+      "name": "acl"
+    "strip_path": false
+  - "methods":
+    - "GET"
+    - "DELETE"
+    "name": "admin"
+    "paths":
+    - "/api/admin"
+    "plugins":
+    - "config":
+        "allow":
+        - "admin"
+      "name": "acl"
+    "strip_path": false
+  "url": "http://testbed-backend-nlb-e03cd01d987e4237.elb.eu-west-1.amazonaws.com:8080"

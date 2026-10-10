@@ -71,3 +71,15 @@ output "apigw_invoke_url" {
   description = "AWS API Gateway base URL, reachable only from inside the VPC."
   value       = module.apigw.invoke_url
 }
+
+# ---------------------------------------------------------------- Phase 5
+
+output "kong_url" {
+  description = "Kong proxy base URL, reachable only from inside the VPC (self-signed TLS)."
+  value       = module.kong.url
+}
+
+output "kong_declarative_config" {
+  description = "Kong configuration under test. Save with: terraform output -raw kong_declarative_config > ..\\..\\..\\docs\\kong-config.yaml"
+  value       = module.kong.declarative_config
+}
