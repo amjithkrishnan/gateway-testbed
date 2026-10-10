@@ -151,4 +151,22 @@ module "cognito" {
   region      = var.region
 }
 
-# Later phases add: module "apigw", "kong", "scg", "loadgen", "monitoring".
+# ================================================================ Phase 4: AWS API Gateway
+
+module "apigw" {
+  source                     = "../../modules/apigw"
+  name_prefix                = var.name_prefix
+  region                     = var.region
+  vpc_id                     = module.network.vpc_id
+  vpc_cidr                   = module.network.vpc_cidr
+  subnet_id                  = module.network.primary_private_subnet_id
+  nlb_arn                    = module.backend.nlb_arn
+  nlb_dns_name               = module.backend.nlb_dns_name
+  user_pool_arn              = module.cognito.user_pool_arn
+  resource_server_identifier = module.cognito.resource_server_identifier
+  throttle_rate_limit        = var.rate_limit_rps
+  throttle_burst_limit       = var.rate_limit_burst
+  enable_access_logs         = var.apigw_access_logs
+}
+
+# Later phases add: module "kong", "scg", "loadgen", "monitoring".

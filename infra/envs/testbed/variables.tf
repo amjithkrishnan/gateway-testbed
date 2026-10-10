@@ -37,3 +37,23 @@ variable "enable_test_instance" {
   type        = bool
   default     = true
 }
+
+# ---------------------------------------------------------------- Phase 4+ (shared by all gateways)
+
+variable "rate_limit_rps" {
+  description = "Rate limit in requests per second, identical on every gateway. Fixed after the pilot."
+  type        = number
+  default     = 100
+}
+
+variable "rate_limit_burst" {
+  description = "Burst allowance, identical on every gateway."
+  type        = number
+  default     = 100
+}
+
+variable "apigw_access_logs" {
+  description = "Turn on API Gateway access logs (debugging). Keep the same choice for all measurement runs."
+  type        = bool
+  default     = false
+}

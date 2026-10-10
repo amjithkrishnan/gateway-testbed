@@ -64,3 +64,10 @@ output "cognito_machine_client_ids" {
 output "cognito_user_client_id" {
   value = module.cognito.user_client_id
 }
+
+# ---------------------------------------------------------------- Phase 4
+
+output "apigw_invoke_url" {
+  description = "AWS API Gateway base URL, reachable only from inside the VPC."
+  value       = module.apigw.invoke_url
+}

@@ -122,6 +122,8 @@ gateway-testbed/
 7. Leave **caching off**.
 8. **Owner check (API1):** the Cognito authoriser cannot match a claim to a path parameter by itself. Record the default result as **not supported natively**. For the hardened run, the option is a Lambda authoriser, which counts as custom code in your results.
 
+Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke test (same for all gateways): `scripts/smoke-gateway.sh <base-url> <label>`.
+
 **Done when** the gateway smoke test passes:
 
 | Request | Expected status |
