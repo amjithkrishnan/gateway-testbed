@@ -97,3 +97,9 @@ variable "tls_key_parameter_arn" {
 variable "namespace_name" {
   type = string
 }
+
+variable "hardened" {
+  description = "false = default Kong configuration; true = adds owner check (API1) and body validation (API3) with the post-function plugin."
+  type        = bool
+  default     = false
+}

@@ -15,12 +15,17 @@
 #   API4  rate-limiting plugin: per consumer, fixed one-second window, local counters
 #   API9  only documented routes exist; anything else returns 404 from Kong
 #   API1  NOT native (no owner check); API3 NOT native (no body validator in OSS)
+#         hardened = true adds both through the OSS post-function plugin (Lua = custom code)
 # Defaults kept on purpose (the "default" configuration under test):
 #   jwt also accepts a token in the ?jwt= query parameter; iss/aud are not checked;
 #   Kong adds Server / Via / X-Kong-* headers; no request-body size limit.
 
 locals {
   name    = "${var.name_prefix}-kong"
+
+  # Hardened configuration only: OSS post-function plugin with small Lua functions (custom code).
+  lua_owner_check = file("${path.module}/lua/owner_check.lua") # API1
+  lua_body_check  = file("${path.module}/lua/body_check.lua")  # API3
   backend = "http://${var.backend_nlb_dns}:8080"
 
   # Access tokens of every client are signed with the same Cognito key (see make-kong-key.ps1).
@@ -72,11 +77,17 @@ locals {
           },
           {
             name = "items-write", paths = ["/api/items"], methods = ["POST"], strip_path = false
-            plugins = [{ name = "acl", config = { allow = ["writer", "admin"] } }]
+            plugins = concat(
+              [{ name = "acl", config = { allow = ["writer", "admin"] } }],
+              var.hardened ? [{ name = "post-function", config = { access = [local.lua_body_check] } }] : [],
+            )
           },
           {
             name = "orders", paths = ["/api/users"], methods = ["GET"], strip_path = false
-            plugins = [{ name = "acl", config = { allow = ["users"] } }]
+            plugins = concat(
+              [{ name = "acl", config = { allow = ["users"] } }],
+              var.hardened ? [{ name = "post-function", config = { access = [local.lua_owner_check] } }] : [],
+            )
           },
           {
             name = "admin", paths = ["/api/admin"], methods = ["GET", "DELETE"], strip_path = false

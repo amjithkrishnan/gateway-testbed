@@ -87,7 +87,7 @@ module "backend_hosts" {
   vpc_id                = module.network.vpc_id
   subnet_id             = module.network.primary_private_subnet_id
   instance_type         = var.backend_instance_type
-  host_count            = 1
+  host_count            = var.backend_host_count
   instance_profile_name = module.iam.ecs_instance_profile_name
 }
 
@@ -102,7 +102,7 @@ module "backend" {
   host_role          = module.backend_hosts.role
   execution_role_arn = module.iam.ecs_task_execution_role_arn
   image              = var.backend_image
-  task_count         = 2
+  task_count         = var.backend_task_count
 }
 
 # ---------------------------------------------------------------- temporary test instance
@@ -224,6 +224,7 @@ module "kong" {
   cognito_key_pool_id    = local.kong_key.user_pool_id
   tls_cert_pem           = module.gateway_tls.cert_pem
   tls_key_parameter_arn  = module.gateway_tls.key_parameter_arn
+  hardened               = var.kong_hardened
 }
 
 # ================================================================ Phase 6: Spring Cloud Gateway

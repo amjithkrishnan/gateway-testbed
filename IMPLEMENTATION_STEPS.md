@@ -205,35 +205,30 @@ Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke te
 
 ---
 
-## Phase 9: Security harness (code: `security-tests/`)
+## Phase 9: Security configuration matrix (full steps: `infra/PHASE9.md`)
 
-1. **ZAP:** create an automation-framework plan that imports `backend/openapi.yaml`, adds an `Authorization: Bearer <token>` header and runs the API scan against each gateway URL.
-2. **pytest checklist:** write one test per case in Table 3 of Document 1, each tagged with its OWASP category. For example:
-   - API2: no token, expired token, tampered signature, `alg: none`, wrong issuer.
-   - API5: reader token on `/api/admin/stats`; `DELETE` with a reader token.
-   - API1: `user1` token on `/api/users/user2/orders`.
-   - API3: `POST` with `"owner":"admin","featured":true`.
-   - API4: a burst over the limit; a 10 MB body.
-   - API8: TLS version, security headers, verbose errors, CORS.
-   - API9: `/api/v0/legacy`, `/internal/reset` and `/actuator/health` reached through the gateway.
-3. Write each result to `results/security/<gateway>_<config>.csv` with these columns: `case_id, owasp, gateway, config, outcome`.
-4. Run it twice per gateway, once with the **default** configuration and once with the **hardened** one.
+1. Use the shared smoke test (`scripts/smoke-gateway.sh`, G01–G19) as the repeatable security check. It sends identical requests to every gateway.
+2. Test five configurations:
+   - `apigw`;
+   - `kong` and `kong-hardened` (`kong_hardened = true`: post-function Lua for API1 and API3);
+   - `scg` and `scg-hardened` (`scg_hardened = true`: Java for API1 and API3).
+3. Record customisation effort as lines of custom code per control. AWS API1 would need a Lambda authoriser: not achievable by configuration.
+4. `analysis/smoke_matrix.py` builds `security_matrix.csv` (check × configuration).
+5. Optional: wider configuration checks (for example API8) with an established scanner such as OWASP ZAP. Report the tool, version and policy.
 
-**Done when:** all three gateways have been tested in both configurations, and the CSV files are complete.
+**Done when:** `security_matrix.csv` has all five configurations.
 
 ---
 
-## Phase 10: Pilot
+## Phase 10: Pilot (full steps: `infra/PHASE10.md`; record in `docs/pilot-decisions.md`)
 
-1. Run short versions of S1–S3 on every target.
-2. Fix the following values and write them in `docs/pilot.md`:
-   - the S1 step size;
-   - the S2 rate;
-   - the **rate-limit value** (identical on all gateways);
-   - the S3 levels.
-3. Check that the AWS account-level throttling quota doesn't bind, that the load generator stays under about 70% CPU, and that the backend isn't saturating.
+1. Fix the instance types (Paid plan with c5 recommended) and keep them for the campaign.
+2. Pilot S1 with 1-minute steps finds each target's capacity. Check that the **backend** (baseline capacity ≥ 1.5 × the highest gateway capacity; otherwise `backend_task_count` / `backend_host_count`) and the **load generator** (< 70 % CPU) aren't the bottleneck.
+3. Pilot S2 (3 blocks, 5 minutes) at 60 % of the lowest gateway capacity. Use the coefficient of variation of p95 to justify 10 runs, and check the warm-up length (SCG JIT).
+4. Pilot S3 at the chosen limit and a few concurrency levels.
+5. `analysis/summarize.py` produces `runs.csv` / `s1_steps.csv` and the API Gateway request cost. Project the campaign's time and cost and reduce the scope if needed.
 
-**Done when:** the settings are frozen and written down. Don't change them after this point.
+**Done when:** `docs/pilot-decisions.md` is complete and the projected cost fits the budget.
 
 ---
 

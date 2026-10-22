@@ -5,8 +5,8 @@
 #                                             needs a few minutes to publish the last datapoints)
 #
 # For each run in ~/results/run-log.csv that belongs to <campaign> it writes
-# ~/results/<campaign>/<run_id>.metrics.json with 1-minute datapoints over the run window and
-# a summary (mean and max), then uploads the files to S3.
+# ~/results/<campaign>/<run_id>.metrics.json with 1-minute datapoints over the *measured* window
+# (warm-up / edges removed, whole minutes only) and a summary (mean and max), then uploads to S3.
 #
 # Sources (all free or already enabled):
 #   ECS Container Insights  CpuUtilized / CpuReserved / MemoryUtilized / MemoryReserved
@@ -63,9 +63,24 @@ while IFS= read -r line; do
   start=$(echo "$line" | awk -F'",' '{print $2}' | cut -d, -f1)
   end=$(echo "$line" | awk -F'",' '{print $2}' | cut -d, -f2)
 
-  # widen the window by one minute on each side to catch the boundary datapoints
-  s=$(date -u -d "$start - 1 minute" +%FT%TZ)
-  e=$(date -u -d "$end + 1 minute" +%FT%TZ)
+  scenario=$(echo "$line" | cut -d, -f6)
+  params=$(echo "$line" | sed -n 's/^[^"]*"\([^"]*\)".*/\1/p')
+  # Measured window = the part of the run that k6 analyses:
+  #   s2: after the warm-up (WARMUP, default 60s); s3: without the first/last EDGE_SECONDS (120);
+  #   s1: the whole run. Then shrink to whole CloudWatch minutes, so partial minutes and
+  #   warm-up spikes do not bias the averages.
+  warm=0; tail=0
+  case "$scenario" in
+    s2) warm=$(echo "$params" | grep -o 'WARMUP=[0-9]*' | cut -d= -f2); warm=${warm:-60} ;;
+    s3) warm=$(echo "$params" | grep -o 'EDGE_SECONDS=[0-9]*' | cut -d= -f2); warm=${warm:-120}; tail=$warm ;;
+  esac
+  ms=$(( $(date -u -d "$start" +%s) + warm ))
+  me=$(( $(date -u -d "$end" +%s) - tail ))
+  rs=$(( (ms + 59) / 60 * 60 ))            # round start up to the next whole minute
+  re=$(( me / 60 * 60 ))                   # round end down
+  if (( re - rs < 60 )); then rs=$ms; re=$me; fi   # very short run: keep the raw window
+  s=$(date -u -d "@$rs" +%FT%TZ)
+  e=$(date -u -d "@$re" +%FT%TZ)
 
   Q=$( { ci_queries backend "$PREFIX-backend"
          case "$target" in
@@ -76,11 +91,12 @@ while IFS= read -r line; do
   RAW=$(aws cloudwatch get-metric-data --region "$REGION" --start-time "$s" --end-time "$e" \
           --metric-data-queries "$Q" --scan-by TimestampAscending --output json) || { echo "  $run_id: query failed"; continue; }
 
-  echo "$RAW" | jq --arg run "$run_id" --arg target "$target" --arg start "$start" --arg end "$end" '
+  echo "$RAW" | jq --arg run "$run_id" --arg target "$target" --arg start "$start" --arg end "$end" --arg ms "$s" --arg me "$e" '
     def summary: if (.Values | length) > 0
                  then {mean: ((.Values | add) / (.Values | length)), max: (.Values | max), points: (.Values | length)}
                  else {mean: null, max: null, points: 0} end;
-    { run_id: $run, target: $target, window: {start: $start, end: $end},
+    def by_ts($m): if $m then ([range(0; $m.timestamps | length) as $k | {key: $m.timestamps[$k], value: $m.values[$k]}] | from_entries) else {} end;
+    { run_id: $run, target: $target, window: {start: $start, end: $end, measured_start: $ms, measured_end: $me},
       metrics: ([.MetricDataResults[] | {key: .Id,
                  value: ({timestamps: .Timestamps, values: .Values} + summary)}] | from_entries) }
     | .derived = {
@@ -91,9 +107,19 @@ while IFS= read -r line; do
         gateway_cpu_pct_max:  (if .metrics.gateway_cpuutilized.max and .metrics.gateway_cpureserved.mean
                                then 100 * .metrics.gateway_cpuutilized.max / .metrics.gateway_cpureserved.mean else null end),
         gateway_mem_mb_max:   .metrics.gateway_memoryutilized.max,
-        # API Gateway only: time spent inside the managed service = Latency - IntegrationLatency
-        apigw_overhead_ms_mean: (if .metrics.apigw_latency_average.mean and .metrics.apigw_integrationlatency_average.mean
-                                 then .metrics.apigw_latency_average.mean - .metrics.apigw_integrationlatency_average.mean else null end)
+        # API Gateway only: time spent inside the managed service = Latency - IntegrationLatency,
+        # averaged over the measured minutes and weighted by the request count of each minute.
+        apigw_overhead_ms_mean: (
+          by_ts(.metrics.apigw_count_sum) as $c | by_ts(.metrics.apigw_latency_average) as $l
+          | by_ts(.metrics.apigw_integrationlatency_average) as $i
+          | [$c | keys[] | select($l[.] != null and $i[.] != null)] as $ks
+          | if ($ks | length) == 0 then null
+            else ([$ks[] | $c[.] * ($l[.] - $i[.])] | add) / ([$ks[] | $c[.]] | add) end),
+        apigw_latency_ms_mean: (
+          by_ts(.metrics.apigw_count_sum) as $c | by_ts(.metrics.apigw_latency_average) as $l
+          | [$c | keys[] | select($l[.] != null)] as $ks
+          | if ($ks | length) == 0 then null
+            else ([$ks[] | $c[.] * $l[.]] | add) / ([$ks[] | $c[.]] | add) end)
       }' > "$OUT/${run_id}.metrics.json"
 
   printf '  %-40s %s\n' "$run_id" "$(jq -c '.derived' "$OUT/${run_id}.metrics.json")"

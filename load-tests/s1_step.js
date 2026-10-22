@@ -35,7 +35,7 @@ const thresholds = {
   'http_req_failed{scenario:main}': [{ threshold: 'rate<0.10', abortOnFail: true, delayAbortEval: '60s' }],
   'http_req_duration{scenario:main}': [{ threshold: 'p(95)<3000', abortOnFail: true, delayAbortEval: '60s' }],
 };
-trackSubmetrics(thresholds, rates.map((_, i) => `scenario:main,step:${i + 1}`));
+trackSubmetrics(thresholds, ['scenario:main'].concat(rates.map((_, i) => `scenario:main,step:${i + 1}`)));
 
 export const options = Object.assign({}, baseOptions, {
   scenarios: {

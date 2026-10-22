@@ -96,3 +96,23 @@ variable "loadgen_instance_type" {
   type        = string
   default     = "c5.xlarge"
 }
+
+variable "kong_hardened" {
+  description = "false = default Kong configuration; true = adds owner check (API1) and body validation (API3) via the post-function plugin."
+  type        = bool
+  default     = false
+}
+
+# ---------------------------------------------------------------- Phase 10 (pilot may change these)
+
+variable "backend_host_count" {
+  description = "Backend EC2 hosts. A c5.large holds 2 awsvpc tasks, so hosts = tasks / 2."
+  type        = number
+  default     = 1
+}
+
+variable "backend_task_count" {
+  description = "Backend tasks (1 vCPU each). Raise if the pilot shows the backend saturating before the gateways."
+  type        = number
+  default     = 2
+}
