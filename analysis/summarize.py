@@ -76,7 +76,7 @@ def main(folders):
             elif scn == "s3_ratelimit":
                 dur = meta.get("core_seconds")
             else:
-                dur = (s.get("test_run_duration_ms") or 0) / 1000 or None
+                dur = ((s.get("test_run_duration_ms") or 0) / 1000 - (meta.get("warmup_s") or 0)) or None
 
             row = {
                 "run_id": run_id, "campaign": os.path.basename(os.path.normpath(folder)),

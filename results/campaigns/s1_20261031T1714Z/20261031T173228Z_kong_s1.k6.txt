@@ -1,0 +1,24 @@
+
+=== s1_step | target=kong | run=20261031T173228Z_kong_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              2837744    72.28   336.41   370.64       -
+{scenario:main,step:10}                                193285    11.55   166.62   303.28       0
+{scenario:main,step:11}                                209321    26.27   196.81   272.34       0
+{scenario:main,step:12}                                222897    97.95   268.05   342.48       0
+{scenario:main,step:13}                                226877   212.11   350.45   408.66       0
+{scenario:main,step:14}                                227697   238.11   362.94   404.86       0
+{scenario:main,step:15}                                227585   241.32   362.87   389.33       0
+{scenario:main,step:16}                                228245   241.86   363.05   385.91       0
+{scenario:main,step:17}                                227894   241.51   363.93   390.96       0
+{scenario:main,step:1}                                  59995     1.31    175.4    303.4       0
+{scenario:main,step:2}                                  74375     1.23     3.22    10.38       0
+{scenario:main,step:3}                                  89374      1.4     3.56     9.68       0
+{scenario:main,step:4}                                 104374     1.55     5.76    16.06       0
+{scenario:main,step:5}                                 119262     1.95    13.88    64.02       0
+{scenario:main,step:6}                                 134241     2.44    33.51    89.02       0
+{scenario:main,step:7}                                 149240        3     69.9   119.98       0
+{scenario:main,step:8}                                 164085     3.98    84.95   150.35       0
+{scenario:main,step:9}                                 178997     6.06   109.73   169.18       0
+{scenario:main}                                       2837744    72.28   336.41   370.64       0
+dropped_iterations: 212245
+summary: /home/ssm-user/results/s1_20261031T1714Z/20261031T173228Z_kong_s1.summary.json

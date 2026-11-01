@@ -1,0 +1,11 @@
+
+=== s2_constant | target=apigw | run=20261031T203915Z_apigw_s2 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                               360002     7.42     8.63    12.83       -
+{scenario:main,pattern:COMPUTE}                         60572     7.72     8.91    13.07       0
+{scenario:main,pattern:CREATE}                          60013     7.46     8.59    12.86       0
+{scenario:main,pattern:LIST}                            89625     7.37      8.5    12.65       0
+{scenario:main,pattern:READ}                            89791     7.22     8.36    12.65       0
+{scenario:main}                                        300001     7.42     8.62    12.75       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/s2_20261031T1936Z/20261031T203915Z_apigw_s2.summary.json

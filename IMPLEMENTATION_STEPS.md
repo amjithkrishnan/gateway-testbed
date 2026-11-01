@@ -264,14 +264,3 @@ Terraform module: `infra/modules/apigw`. Full steps: `infra/PHASE4.md`. Smoke te
 - Keep the ECR image, `results/` and the Terraform state; everything else can be rebuilt in minutes.
 
 ---
-
-## Suggested order and timing
-
-| Week | Phases |
-|---|---|
-| 1 | 0, 1, 2 |
-| 2 | 3, 4 |
-| 3 | 5, 6 |
-| 4 | 7, 8, 9 |
-| 5 | 10, then start 11 |
-| 6 | Finish 11, then 12 |

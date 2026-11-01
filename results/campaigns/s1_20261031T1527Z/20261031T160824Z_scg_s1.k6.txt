@@ -1,0 +1,27 @@
+
+=== s1_step | target=scg | run=20261031T160824Z_scg_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              1222198     4.63    653.9   803.58       -
+{scenario:main,step:10}                                 59749     1.98     6.83    28.55       0
+{scenario:main,step:11}                                 65750     2.06     4.88    30.56       0
+{scenario:main,step:12}                                 71749     2.36     8.58     39.8       0
+{scenario:main,step:13}                                 77750     2.82    24.92    79.69       0
+{scenario:main,step:14}                                 80577     3.69   602.42  1218.88       0
+{scenario:main,step:15}                                 89749     5.48    211.1   528.58       0
+{scenario:main,step:16}                                 95750     9.56   106.47   313.79       0
+{scenario:main,step:17}                                101603    39.78   261.28   483.83       0
+{scenario:main,step:18}                                103935   490.84   742.75   858.46       0
+{scenario:main,step:19}                                103710    532.2   780.57   892.29       0
+{scenario:main,step:1}                                   5967     2.79    96.69  2203.13       0
+{scenario:main,step:20}                                103916   535.27   781.38   892.43       0
+{scenario:main,step:2}                                  11749     1.74     2.45     3.34       0
+{scenario:main,step:3}                                  17750     1.57     2.13     4.84       0
+{scenario:main,step:4}                                  23749     1.49     2.02     4.51       0
+{scenario:main,step:5}                                  29750      1.5     2.09     5.79       0
+{scenario:main,step:6}                                  35749     1.57     2.28     5.41       0
+{scenario:main,step:7}                                  41750     1.61      2.7    11.15       0
+{scenario:main,step:8}                                  47749     1.72     2.65     8.62       0
+{scenario:main,step:9}                                  53750     1.89     4.26    20.02       0
+{scenario:main}                                       1222201     4.63   653.91   803.61       0
+dropped_iterations: 33040
+summary: /home/ssm-user/results/s1_20261031T1527Z/20261031T160824Z_scg_s1.summary.json

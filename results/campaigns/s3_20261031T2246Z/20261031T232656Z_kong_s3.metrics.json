@@ -1,0 +1,124 @@
+{
+  "run_id": "20261031T232656Z_kong_s3",
+  "target": "kong",
+  "window": {
+    "start": "2026-10-31T23:29:37Z",
+    "end": "2026-10-31T23:34:37Z",
+    "measured_start": "2026-10-31T23:31:00Z",
+    "measured_end": "2026-10-31T23:33:00Z"
+  },
+  "metrics": {
+    "backend_cpuutilized": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        6.275183200041453,
+        6.285434271594934
+      ],
+      "mean": 6.280308735818194,
+      "max": 6.285434271594934,
+      "points": 2
+    },
+    "backend_cpureserved": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        1024.0,
+        1024.0
+      ],
+      "mean": 1024,
+      "max": 1024.0,
+      "points": 2
+    },
+    "backend_memoryutilized": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        686.75,
+        686.75
+      ],
+      "mean": 686.75,
+      "max": 686.75,
+      "points": 2
+    },
+    "backend_memoryreserved": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        1024.0,
+        1024.0
+      ],
+      "mean": 1024,
+      "max": 1024.0,
+      "points": 2
+    },
+    "gateway_cpuutilized": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        128.59951904296875,
+        125.97956925884046
+      ],
+      "mean": 127.2895441509046,
+      "max": 128.59951904296875,
+      "points": 2
+    },
+    "gateway_cpureserved": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        2048.0,
+        2048.0
+      ],
+      "mean": 2048,
+      "max": 2048.0,
+      "points": 2
+    },
+    "gateway_memoryutilized": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        316.0,
+        321.0
+      ],
+      "mean": 318.5,
+      "max": 321.0,
+      "points": 2
+    },
+    "gateway_memoryreserved": {
+      "timestamps": [
+        "2026-10-31T23:31:00+00:00",
+        "2026-10-31T23:32:00+00:00"
+      ],
+      "values": [
+        3072.0,
+        3072.0
+      ],
+      "mean": 3072,
+      "max": 3072.0,
+      "points": 2
+    }
+  },
+  "derived": {
+    "backend_cpu_pct_mean": 0.6133113999822455,
+    "gateway_cpu_pct_mean": 6.215309772993389,
+    "gateway_cpu_pct_max": 6.2792733907699585,
+    "gateway_mem_mb_max": 321.0,
+    "apigw_overhead_ms_mean": null,
+    "apigw_latency_ms_mean": null
+  }
+}

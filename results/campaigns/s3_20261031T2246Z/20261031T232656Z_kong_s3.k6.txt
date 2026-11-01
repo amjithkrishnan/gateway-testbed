@@ -1,0 +1,7 @@
+
+=== s3_ratelimit | target=kong | run=20261031T232656Z_kong_s3 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                                60001     0.79     1.35     1.76       -
+{phase:core}                                            36001     0.79     1.36     1.75       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/s3_20261031T2246Z/20261031T232656Z_kong_s3.summary.json

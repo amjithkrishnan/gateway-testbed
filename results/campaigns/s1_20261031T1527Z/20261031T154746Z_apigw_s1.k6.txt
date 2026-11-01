@@ -1,0 +1,27 @@
+
+=== s1_step | target=apigw | run=20261031T154746Z_apigw_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              1255241     7.46     8.78    13.04       -
+{scenario:main,step:10}                                 59750     7.43     8.63    12.76       0
+{scenario:main,step:11}                                 65748     7.44     8.71    12.91       0
+{scenario:main,step:12}                                 71751     7.44      8.7    13.12       0
+{scenario:main,step:13}                                 77749     7.46     8.78    13.14       0
+{scenario:main,step:14}                                 83749     7.45     8.69    12.92       0
+{scenario:main,step:15}                                 89749     7.46     8.78    13.08       0
+{scenario:main,step:16}                                 95751     7.47     8.83    12.91       0
+{scenario:main,step:17}                                101749     7.48     8.82    13.04       0
+{scenario:main,step:18}                                107749     7.48     8.87    13.13       0
+{scenario:main,step:19}                                113750     7.48     8.91    13.19       0
+{scenario:main,step:1}                                   5999     7.56    10.37    39.95       0
+{scenario:main,step:20}                                119751     7.49        9    13.32       0
+{scenario:main,step:2}                                  11749     7.47     8.52    12.95       0
+{scenario:main,step:3}                                  17750     7.44      8.5    12.56       0
+{scenario:main,step:4}                                  23749     7.42     8.58    12.95       0
+{scenario:main,step:5}                                  29750     7.41     8.59    13.01       0
+{scenario:main,step:6}                                  35749     7.41     8.66    12.95       0
+{scenario:main,step:7}                                  41750     7.43     8.59     12.8       0
+{scenario:main,step:8}                                  47750     7.44     8.62    12.67       0
+{scenario:main,step:9}                                  53749     7.42     8.63    12.78       0
+{scenario:main}                                       1255241     7.46     8.78    13.04       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/s1_20261031T1527Z/20261031T154746Z_apigw_s1.summary.json

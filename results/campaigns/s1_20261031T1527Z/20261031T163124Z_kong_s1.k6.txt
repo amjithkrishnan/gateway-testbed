@@ -1,0 +1,27 @@
+
+=== s1_step | target=kong | run=20261031T163124Z_kong_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              1255175     1.52     5.21    40.49       -
+{scenario:main,step:10}                                 59750     1.01     2.25     4.39       0
+{scenario:main,step:11}                                 65750     1.01     2.62     5.26       0
+{scenario:main,step:12}                                 71749     1.28     3.08     6.93       0
+{scenario:main,step:13}                                 77749     1.41     3.86        8       0
+{scenario:main,step:14}                                 83750     1.57     5.85    14.51       0
+{scenario:main,step:15}                                 89749     1.76     9.48    23.86       0
+{scenario:main,step:16}                                 95750     1.83    14.21    33.89       0
+{scenario:main,step:17}                                101684     1.76    12.17    35.28       0
+{scenario:main,step:18}                                107749      1.9    17.12    41.46       0
+{scenario:main,step:19}                                113749     2.05    27.98    72.14       0
+{scenario:main,step:1}                                   5999     1.06     1.61     2.01       0
+{scenario:main,step:20}                                119752     2.19    33.67    71.53       0
+{scenario:main,step:2}                                  11749     0.97     1.55     1.97       0
+{scenario:main,step:3}                                  17750     0.94     1.54     2.02       0
+{scenario:main,step:4}                                  23749     0.94     1.54     2.14       0
+{scenario:main,step:5}                                  29750     0.91     1.54     2.45       0
+{scenario:main,step:6}                                  35749     0.92     1.87     2.48       0
+{scenario:main,step:7}                                  41750     0.91     1.88     2.49       0
+{scenario:main,step:8}                                  47749     0.92      1.9     2.69       0
+{scenario:main,step:9}                                  53749     0.94     2.02     3.24       0
+{scenario:main}                                       1255175     1.52     5.21    40.49       0
+dropped_iterations: 66
+summary: /home/ssm-user/results/s1_20261031T1527Z/20261031T163124Z_kong_s1.summary.json

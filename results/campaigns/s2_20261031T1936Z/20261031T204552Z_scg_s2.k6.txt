@@ -1,0 +1,11 @@
+
+=== s2_constant | target=scg | run=20261031T204552Z_scg_s2 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                               344622     2.05   562.25   929.93       -
+{scenario:main,pattern:COMPUTE}                         59702     2.21    21.35   254.62       0
+{scenario:main,pattern:CREATE}                          59728     1.94    21.99   263.94       0
+{scenario:main,pattern:LIST}                            89573     1.92    22.54   273.21       0
+{scenario:main,pattern:READ}                            89791     1.83     20.2   255.29       0
+{scenario:main}                                        298794     1.98    21.49   262.88       0
+dropped_iterations: 15380
+summary: /home/ssm-user/results/s2_20261031T1936Z/20261031T204552Z_scg_s2.summary.json

@@ -1,0 +1,11 @@
+
+=== s2_constant | target=kong | run=20261031T205451Z_kong_s2 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                               360000     1.03     2.35     5.19       -
+{scenario:main,pattern:COMPUTE}                         59895     1.53     2.79     5.54       0
+{scenario:main,pattern:CREATE}                          60069        1     2.28     4.95       0
+{scenario:main,pattern:LIST}                            90079     0.97     2.26      5.1       0
+{scenario:main,pattern:READ}                            89958     0.93     2.12     4.85       0
+{scenario:main}                                        300001     1.03     2.35      5.1       0
+dropped_iterations: 2
+summary: /home/ssm-user/results/s2_20261031T1936Z/20261031T205451Z_kong_s2.summary.json
