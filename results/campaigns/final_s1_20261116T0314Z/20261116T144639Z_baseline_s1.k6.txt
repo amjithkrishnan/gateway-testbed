@@ -1,0 +1,24 @@
+
+=== s1_step | target=baseline | run=20261116T144639Z_baseline_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              5113239     0.47     1.28     2.54       -
+{scenario:main,step:10}                                329375     0.46     1.14     1.68       0
+{scenario:main,step:11}                                359374     0.47     1.21     1.95       0
+{scenario:main,step:12}                                389375     0.47     1.25      2.2       0
+{scenario:main,step:13}                                419374     0.48     1.28      2.2       0
+{scenario:main,step:14}                                449374     0.48     1.33     2.39       0
+{scenario:main,step:15}                                479374     0.49     1.39     3.13       0
+{scenario:main,step:16}                                509375      0.5     1.45     3.33       0
+{scenario:main,step:17}                                539376     0.51     1.58     4.81       0
+{scenario:main,step:1}                                  59998     0.45     0.93     1.16       0
+{scenario:main,step:2}                                  89374     0.44     0.93     1.39       0
+{scenario:main,step:3}                                 119375     0.44     0.99     2.23       0
+{scenario:main,step:4}                                 149374     0.46     1.03     1.56       0
+{scenario:main,step:5}                                 179375     0.45     1.05     1.56       0
+{scenario:main,step:6}                                 209374     0.45     1.04     1.49       0
+{scenario:main,step:7}                                 239374     0.45     1.05     1.51       0
+{scenario:main,step:8}                                 269375     0.46     1.19     4.01       0
+{scenario:main,step:9}                                 299374     0.46     1.09     1.53       0
+{scenario:main}                                       5089990     0.47     1.29     2.54       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/final_s1_20261116T0314Z/20261116T144639Z_baseline_s1.summary.json

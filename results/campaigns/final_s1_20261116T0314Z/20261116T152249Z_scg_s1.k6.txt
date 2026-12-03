@@ -1,0 +1,24 @@
+
+=== s1_step | target=scg | run=20261116T152249Z_scg_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              3161034   477.36   779.56   908.42       -
+{scenario:main,step:10}                                212607   545.61   797.88   918.89       0
+{scenario:main,step:11}                                212454   547.85   799.48   920.42       0
+{scenario:main,step:12}                                212224   551.54   807.32   930.06       0
+{scenario:main,step:13}                                211801   553.84   812.79   936.26       0
+{scenario:main,step:14}                                211974   554.55   814.04    937.1       0
+{scenario:main,step:15}                                211805   556.43   821.71   943.98       0
+{scenario:main,step:16}                                211626   556.26   820.28   949.23       0
+{scenario:main,step:17}                                211662   556.65   824.49   956.12       0
+{scenario:main,step:1}                                  59841     1.61     2.44   247.31       0
+{scenario:main,step:2}                                  89375      1.7     2.51     6.29       0
+{scenario:main,step:3}                                 119374     1.99     4.04    20.64       0
+{scenario:main,step:4}                                 149373      2.5    10.03    42.31       0
+{scenario:main,step:5}                                 178276        4    50.85   288.91       0
+{scenario:main,step:6}                                 207139    91.83   546.88   738.14       0
+{scenario:main,step:7}                                 213214   515.58   766.92   875.37       0
+{scenario:main,step:8}                                 212874   532.75    776.5   890.71       0
+{scenario:main,step:9}                                 212175    542.3   785.76   909.66       0
+{scenario:main}                                       3137794   479.46   780.15   908.97       0
+dropped_iterations: 1952196
+summary: /home/ssm-user/results/final_s1_20261116T0314Z/20261116T152249Z_scg_s1.summary.json

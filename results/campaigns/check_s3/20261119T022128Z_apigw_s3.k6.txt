@@ -1,0 +1,7 @@
+
+=== s3_ratelimit | target=apigw | run=20261119T022128Z_apigw_s3 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                                24000     6.92     8.77    12.26       -
+{phase:core}                                            12000     6.86     8.51    11.42       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/check_s3/20261119T022128Z_apigw_s3.summary.json

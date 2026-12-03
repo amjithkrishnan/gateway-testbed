@@ -1,0 +1,12 @@
+scenario,target,runs,p50_ms,p95_ms,p99_ms,throughput_rps,error_rate,gateway_cpu_pct_mean,gateway_mem_mb_max,s1_capacity_rps,s3_allowed_rps
+s1_step,apigw,6,7.48,8.69,12.89,1245.52,0.0,,,2000.0,
+s1_step,baseline,5,0.47,1.26,2.39,2495.09,0.0,,,4500.0,
+s1_step,kong,5,40.7,344.22,391.81,2349.26,0.0,72.41,446.0,3500.0,
+s1_step,scg,5,480.06,780.15,908.97,1537.88,0.0,86.55,1287.0,1500.0,
+s2_constant,apigw,10,7.48,8.73,12.84,800.0,0.0,,,,
+s2_constant,baseline,10,0.45,0.92,1.12,800.0,0.0,,,,
+s2_constant,kong,10,0.98,1.91,2.97,800.0,0.0,29.02,338.5,,
+s2_constant,scg,10,1.83,3.02,12.32,798.76,0.0,47.15,969.5,,
+s3_ratelimit,apigw,25,6.69,8.25,12.04,200.0,0.0,,,,100.01
+s3_ratelimit,kong,25,0.78,1.13,1.59,200.0,0.0,5.82,282.0,,100.0
+s3_ratelimit,scg,25,1.31,1.6,2.32,200.0,0.0,9.55,940.0,,100.0

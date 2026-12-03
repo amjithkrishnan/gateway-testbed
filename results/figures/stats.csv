@@ -1,0 +1,44 @@
+scenario,metric,test,a,b,n_a,n_b,statistic,p,p_holm,effect,effect_size
+S2,p95_ms,Kruskal-Wallis,all,,40,,36.585,5.631198837697744e-08,,0.938,epsilon^2
+S2,p95_ms,Mann-Whitney U,baseline,apigw,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p95_ms,Mann-Whitney U,baseline,kong,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p95_ms,Mann-Whitney U,baseline,scg,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p95_ms,Mann-Whitney U,apigw,kong,10,10,100.0,0.00018267179110955002,0.0010960307466573002,1.0,Cliff's delta (large)
+S2,p95_ms,Mann-Whitney U,apigw,scg,10,10,100.0,0.00018267179110955002,0.0010960307466573002,1.0,Cliff's delta (large)
+S2,p95_ms,Mann-Whitney U,kong,scg,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p50_ms,Kruskal-Wallis,all,,40,,36.585,5.631198837697744e-08,,0.938,epsilon^2
+S2,p50_ms,Mann-Whitney U,baseline,apigw,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p50_ms,Mann-Whitney U,baseline,kong,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p50_ms,Mann-Whitney U,baseline,scg,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p50_ms,Mann-Whitney U,apigw,kong,10,10,100.0,0.00018267179110955002,0.0010960307466573002,1.0,Cliff's delta (large)
+S2,p50_ms,Mann-Whitney U,apigw,scg,10,10,100.0,0.00018267179110955002,0.0010960307466573002,1.0,Cliff's delta (large)
+S2,p50_ms,Mann-Whitney U,kong,scg,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p99_ms,Kruskal-Wallis,all,,40,,33.77,2.2157827028134139e-07,,0.866,epsilon^2
+S2,p99_ms,Mann-Whitney U,baseline,apigw,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p99_ms,Mann-Whitney U,baseline,kong,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p99_ms,Mann-Whitney U,baseline,scg,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,p99_ms,Mann-Whitney U,apigw,kong,10,10,100.0,0.00018267179110955002,0.0010960307466573002,1.0,Cliff's delta (large)
+S2,p99_ms,Mann-Whitney U,apigw,scg,10,10,74.0,0.07566157214388704,0.07566157214388704,0.48,Cliff's delta (large)
+S2,p99_ms,Mann-Whitney U,kong,scg,10,10,0.0,0.00018267179110955002,0.0010960307466573002,-1.0,Cliff's delta (large)
+S2,gateway_cpu_pct_mean,Kruskal-Wallis,all,,20,,14.286,0.0001570522842307523,,0.752,epsilon^2
+S2,gateway_cpu_pct_mean,Mann-Whitney U,kong,scg,10,10,0.0,0.00018267179110955002,0.00018267179110955002,-1.0,Cliff's delta (large)
+S3 clients=1,allowed,Kruskal-Wallis,all,,15,,13.291,0.001299767833273697,,0.949,epsilon^2
+S3 clients=1,allowed,Mann-Whitney U,apigw,kong,5,5,0.0,0.007494957516935239,0.022484872550805717,-1.0,Cliff's delta (large)
+S3 clients=1,allowed,Mann-Whitney U,apigw,scg,5,5,0.0,0.007494957516935239,0.022484872550805717,-1.0,Cliff's delta (large)
+S3 clients=1,allowed,Mann-Whitney U,kong,scg,5,5,12.5,,1.0,0.0,Cliff's delta (negligible)
+S3 clients=10,allowed,Kruskal-Wallis,all,,15,,0.638,0.7269434383478535,,0.046,epsilon^2
+S3 clients=10,allowed,Mann-Whitney U,apigw,kong,5,5,15.0,0.6547208460185769,1.0,0.2,Cliff's delta (small)
+S3 clients=10,allowed,Mann-Whitney U,apigw,scg,5,5,15.0,0.6654143977847693,1.0,0.2,Cliff's delta (small)
+S3 clients=10,allowed,Mann-Whitney U,kong,scg,5,5,10.0,0.4237107971667934,1.0,-0.2,Cliff's delta (small)
+S3 clients=50,allowed,Kruskal-Wallis,all,,15,,0.772,0.6798541472432442,,0.055,epsilon^2
+S3 clients=50,allowed,Mann-Whitney U,apigw,kong,5,5,10.0,0.6558364965906589,1.0,-0.2,Cliff's delta (small)
+S3 clients=50,allowed,Mann-Whitney U,apigw,scg,5,5,9.5,0.5888091865408535,1.0,-0.24,Cliff's delta (small)
+S3 clients=50,allowed,Mann-Whitney U,kong,scg,5,5,10.0,0.4237107971667934,1.0,-0.2,Cliff's delta (small)
+S3 clients=100,allowed,Kruskal-Wallis,all,,15,,4.785,0.091409573484245,,0.342,epsilon^2
+S3 clients=100,allowed,Mann-Whitney U,apigw,kong,5,5,20.0,0.11879749752684605,0.3563924925805382,0.6,Cliff's delta (large)
+S3 clients=100,allowed,Mann-Whitney U,apigw,scg,5,5,20.0,0.11879749752684605,0.3563924925805382,0.6,Cliff's delta (large)
+S3 clients=100,allowed,Mann-Whitney U,kong,scg,5,5,12.5,,1.0,0.0,Cliff's delta (negligible)
+S3 clients=300,allowed,Kruskal-Wallis,all,,15,,4.785,0.091409573484245,,0.342,epsilon^2
+S3 clients=300,allowed,Mann-Whitney U,apigw,kong,5,5,20.0,0.11879749752684605,0.3563924925805382,0.6,Cliff's delta (large)
+S3 clients=300,allowed,Mann-Whitney U,apigw,scg,5,5,20.0,0.11879749752684605,0.3563924925805382,0.6,Cliff's delta (large)
+S3 clients=300,allowed,Mann-Whitney U,kong,scg,5,5,12.5,,1.0,0.0,Cliff's delta (negligible)

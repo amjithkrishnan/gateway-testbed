@@ -1,0 +1,14 @@
+
+=== s1_step | target=apigw | run=20261116T220325Z_apigw_s1 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                              1069495     7.48      8.7    12.94       -
+{scenario:main,step:1}                                  59997     7.49     8.71    12.97       0
+{scenario:main,step:2}                                  89375     7.47     8.67    12.89       0
+{scenario:main,step:3}                                 119375     7.47     8.72    12.97       0
+{scenario:main,step:4}                                 149374     7.48     8.68    12.92       0
+{scenario:main,step:5}                                 179373     7.47     8.67    12.84       0
+{scenario:main,step:6}                                 209375     7.48     8.72    12.95       0
+{scenario:main,step:7}                                 239377     7.48     8.71     12.9       0
+{scenario:main}                                       1046246     7.48      8.7    12.92       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/final_s1aws_20261116T0314Z/20261116T220325Z_apigw_s1.summary.json

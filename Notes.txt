@@ -1,0 +1,15 @@
+cd C:\Dev\gateway-testbed
+$env:AWS_PROFILE = "testbed"
+.\scripts\make-kong-key.ps1
+
+cd infra\envs\testbed
+terraform apply
+
+terraform apply
+
+
+-- Start application
+
+cd C:\Dev\gateway-testbed\backend
+docker build -t gateway-testbed-backend:1.0.0 .
+docker run --rm -p 8080:8080 -p 8081:8081 gateway-testbed-backend:1.0.0

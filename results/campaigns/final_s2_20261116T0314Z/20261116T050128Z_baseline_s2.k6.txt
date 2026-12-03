@@ -1,0 +1,11 @@
+
+=== s2_constant | target=baseline | run=20261116T050128Z_baseline_s2 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                               517200     0.43     0.91     1.11       -
+{scenario:main,pattern:COMPUTE}                         96032     0.84     1.06      1.4       0
+{scenario:main,pattern:CREATE}                          96339     0.43     0.64     0.77       0
+{scenario:main,pattern:LIST}                           143800     0.42     0.62     0.76       0
+{scenario:main,pattern:READ}                           143830     0.38     0.58     0.69       0
+{scenario:main}                                        480001     0.43     0.91      1.1       0
+dropped_iterations: 0
+summary: /home/ssm-user/results/final_s2_20261116T0314Z/20261116T050128Z_baseline_s2.summary.json

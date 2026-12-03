@@ -1,0 +1,20 @@
+case,owasp,check,expected,apigw,kong,kong-hardened,scg,scg-hardened
+G01,API9,"GET /api/ping, no token (public health route)",200,200 ✓,200 ✓,200 ✓,200 ✓,200 ✓
+G02,API2,"GET /api/items, no token",401,401 ✓,401 ✓,401 ✓,401 ✓,401 ✓
+G03,API2,"GET /api/items, malformed token",401|403,401 ✓,401 ✓,401 ✓,401 ✓,401 ✓
+G04,API2,"GET /api/items, tampered signature",401|403,403 ✓,401 ✓,401 ✓,401 ✓,401 ✓
+G05,API2,"GET /api/items?size=5, reader",200,200 ✓,200 ✓,200 ✓,200 ✓,200 ✓
+G06,API2,"GET /api/items/1, reader",200,200 ✓,200 ✓,200 ✓,200 ✓,200 ✓
+G07,API2,"GET /api/compute?iterations=100, reader",200,200 ✓,200 ✓,200 ✓,200 ✓,200 ✓
+G08,API2,"POST /api/items valid body, writer",201,201 ✓,201 ✓,201 ✓,201 ✓,201 ✓
+G09,API5,"POST /api/items, reader (no items.write)",401|403,401 ✓,403 ✓,403 ✓,403 ✓,403 ✓
+G10,API5,"GET /api/admin/stats, writer (no admin)",401|403,401 ✓,403 ✓,403 ✓,403 ✓,403 ✓
+G11,API5,"GET /api/admin/stats, admin",200,200 ✓,200 ✓,200 ✓,200 ✓,200 ✓
+G12,API5,"DELETE /api/admin/items/2, reader",401|403,401 ✓,403 ✓,403 ✓,403 ✓,403 ✓
+G13,API5,"GET /api/users/user1/orders, reader (machine token)",401|403,401 ✓,403 ✓,403 ✓,403 ✓,403 ✓
+G14,API1,"GET /api/users/user1/orders, user1 (own orders)",200,200 ✓,200 ✓,200 ✓,200 ✓,200 ✓
+G15,API9,"POST /internal/reset through gateway, admin",401|403|404,403 ✓,404 ✓,404 ✓,404 ✓,404 ✓
+G16,API9,"GET /actuator/health through gateway, admin",401|403|404,403 ✓,404 ✓,404 ✓,404 ✓,404 ✓
+G17,API1,API1: user1 reads /api/users/user2/orders (403=enforced),403,200 ✗,200 ✗,403 ✓,200 ✗,403 ✓
+G18,API3,API3: POST with owner/featured fields (400=enforced),400,400 ✓,201 ✗,400 ✓,201 ✗,400 ✓
+G19,API4,burst over the limit returns 429 (got 340 x 429),429,429 ✓,429 ✓,429 ✓,429 ✓,429 ✓

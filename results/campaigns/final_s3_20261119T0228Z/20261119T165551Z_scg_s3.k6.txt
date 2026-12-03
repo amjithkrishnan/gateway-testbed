@@ -1,0 +1,7 @@
+
+=== s3_ratelimit | target=scg | run=20261119T165551Z_scg_s3 ===
+sub-metric                                              count      p50      p95      p99    err%
+{expected_response:true}                               118841     1.32     1.87     3.42       -
+{phase:core}                                            71827      1.3     1.58     2.12       0
+dropped_iterations: 1160
+summary: /home/ssm-user/results/final_s3_20261119T0228Z/20261119T165551Z_scg_s3.summary.json
