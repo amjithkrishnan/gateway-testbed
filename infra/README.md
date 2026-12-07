@@ -17,7 +17,7 @@ Still as root, or later as any admin:
    - Tick "Provide user access to the AWS Management Console". Choose "I want to create an IAM user" and set a custom password.
 2. Permissions: **Attach policies directly** → `AdministratorAccess`.
 3. Create the user and note the console sign-in URL (`https://<account-id>.signin.aws.amazon.com/console`).
-4. Sign in as `<admin-user>`, then go to IAM → Users → <admin-user> → Security credentials and **assign MFA**.
+4. Sign in as `<admin-user>`, then go to IAM → Users → `<admin-user>` → Security credentials and **assign MFA**.
 5. In the same place, choose **Create access key** → "Command Line Interface (CLI)". Copy the key ID and secret; the secret is shown only once.
 
 ## Step 3: Configure the AWS CLI on your machine
