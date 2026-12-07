@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Phase 3 "Done when" check: gets a token for every client and test user and checks
+  check: gets a token for every client and test user and checks
   the claims the gateways will rely on (alg, iss, client_id, token_use, scope, username).
 #>
 param(
