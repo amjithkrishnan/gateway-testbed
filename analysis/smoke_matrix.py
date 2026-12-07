@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the security comparison matrix from smoke-test CSVs (Phase 9).
+"""Build the security comparison matrix from smoke-test CSVs.
 
 Usage:
     python3 smoke_matrix.py <folder-with-smoke_*.csv>

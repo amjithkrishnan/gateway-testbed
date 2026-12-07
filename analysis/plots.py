@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures and statistics for the results chapter (Phase 12).
+"""Figures and statistics for the results chapter.
 
 Usage (run in the folder that holds the inputs):
     python plots.py [--in <folder>] [--out figures]

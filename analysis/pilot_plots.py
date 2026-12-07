@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pilot-study figures (31 October 2026) from the numbers in docs/pilot-decisions.md and the
-Phase 9 smoke-test matrix. These are indicative only; the campaign figures come from plots.py.
+    smoke-test matrix. These are indicative only; the campaign figures come from plots.py.
 
 Usage:  python pilot_plots.py [--out figures_pilot]
 Needs:  matplotlib, numpy

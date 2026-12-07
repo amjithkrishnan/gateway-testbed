@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn k6 summaries + CloudWatch metrics into one row per run (Phase 10 pilot, Phase 12 input).
+"""Turn k6 summaries + CloudWatch metrics into one row per run.
 
 Usage:
     python3 summarize.py <results-dir> [<results-dir> ...]

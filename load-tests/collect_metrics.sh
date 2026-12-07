@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Phase 7: pull resource and gateway metrics from CloudWatch for every run of a campaign.
+# Pull resource and gateway metrics from CloudWatch for every run of a campaign.
 #
 #   ./collect_metrics.sh <campaign>          (run it 3+ minutes after the last run: CloudWatch
 #                                             needs a few minutes to publish the last datapoints)

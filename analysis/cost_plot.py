@@ -1,5 +1,5 @@
 ﻿#!/usr/bin/env python3
-"""Monthly cost model of the three gateways at steady traffic (Table 9 of the report).
+"""Monthly cost model of the three gateways at steady traffic.
 
 Assumptions (eu-west-1, November 2026 bill):
   AWS API Gateway  REST API US$3.50 per million requests + ~US$8/month private (VPC) endpoint
